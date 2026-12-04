@@ -1,5 +1,5 @@
 from django.contrib.auth import get_user_model
-from django.test import TestCase
+from django.test import Client, TestCase
 from django.urls import reverse
 
 from .models import Report
@@ -45,3 +45,36 @@ class ReportTests(TestCase):
         self.assertIn("location", form.errors)
         self.assertEqual(form["item_name"].value(), "Water bottle")
         self.assertFalse(Report.objects.exists())
+
+    def test_only_author_can_resolve_report(self):
+        author = get_user_model().objects.create_user(username="reporter")
+        other = get_user_model().objects.create_user(username="other")
+        report = Report.objects.create(
+            item_name="Water bottle", kind=Report.Kind.LOST, description="Blue",
+            location="Library", author=author,
+        )
+        list_url = reverse("lost_found:list")
+        resolve_url = reverse("lost_found:resolve", args=[report.pk])
+        self.assertRedirects(
+            self.client.post(resolve_url), f"{reverse('login')}?next={resolve_url}"
+        )
+        self.client.force_login(other)
+        self.assertNotContains(self.client.get(list_url), "Mark resolved")
+        self.assertEqual(self.client.post(resolve_url).status_code, 404)
+
+        client = Client(enforce_csrf_checks=True)
+        client.force_login(author)
+        self.assertEqual(client.get(resolve_url).status_code, 405)
+        self.assertEqual(client.post(resolve_url).status_code, 403)
+        response = client.get(list_url)
+        self.assertContains(response, "Mark resolved")
+        report.refresh_from_db()
+        self.assertFalse(report.resolved)
+
+        token = response.cookies["csrftoken"].value
+        response = client.post(resolve_url, {"csrfmiddlewaretoken": token}, follow=True)
+        self.assertRedirects(response, list_url)
+        self.assertContains(response, "Resolved")
+        self.assertNotContains(response, "Mark resolved")
+        report.refresh_from_db()
+        self.assertTrue(report.resolved)

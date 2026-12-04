@@ -1,7 +1,7 @@
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
-from django.shortcuts import redirect, render
-from django.views.decorators.http import require_http_methods
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_http_methods, require_POST
 
 from .forms import ReportForm
 from .models import Report
@@ -23,3 +23,12 @@ def create_report(request):
         report.save()
         return redirect("lost_found:list")
     return render(request, "lost_found/form.html", {"form": form})
+
+
+@login_required
+@require_POST
+def resolve_report(request, pk):
+    report = get_object_or_404(Report, pk=pk, author=request.user)
+    report.resolved = True
+    report.save(update_fields=["resolved"])
+    return redirect("lost_found:list")
