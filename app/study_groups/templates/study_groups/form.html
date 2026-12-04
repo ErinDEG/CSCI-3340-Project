@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block title %}Create a study group | Campus Hub{% endblock %}
+
+{% block content %}
+<section class="feature-page" aria-labelledby="group-form-title">
+    <h1 id="group-form-title">Create a study group</h1>
+    <form class="feature-form" method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button class="button" type="submit">Create group</button>
+        <a href="{% url 'study_groups:list' %}">Cancel</a>
+    </form>
+</section>
+{% endblock %}

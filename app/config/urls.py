@@ -22,5 +22,6 @@ urlpatterns = [
     path('', include("core.urls")),
     path('events/', include("events.urls")),
     path('bulletin/', include("bulletin.urls")),
+    path('study-groups/', include("study_groups.urls")),
     # path('lost-found/', include("lost_found.urls")),
 ]
