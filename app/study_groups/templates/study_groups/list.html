@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}Study groups | Campus Hub{% endblock %}
+
+{% block content %}
+<section class="feature-page" aria-labelledby="groups-title">
+    <header class="feature-header">
+        <h1 id="groups-title">Study groups</h1>
+        {% if user.is_authenticated %}
+            <a class="button" href="{% url 'study_groups:create' %}">Create a group</a>
+        {% else %}
+            {% url 'study_groups:list' as groups_url %}
+            <a class="button" href="{% url 'login' %}?next={{ groups_url|urlencode }}">Log in to join or create a group</a>
+        {% endif %}
+    </header>
+    <div class="bulletin-list">
+        {% for group in groups %}
+            <article class="feature-card">
+                <h2>{{ group.name }}</h2>
+                <p>{{ group.course }} · {{ group.member_count }} member{{ group.member_count|pluralize }}</p>
+                {% if user.is_authenticated %}
+                    {% if group.is_member %}
+                        <form method="post" action="{% url 'study_groups:leave' group.pk %}">
+                            {% csrf_token %}
+                            <button class="button button-secondary" type="submit" aria-label="Leave {{ group.name }}">Leave group</button>
+                        </form>
+                    {% else %}
+                        <form method="post" action="{% url 'study_groups:join' group.pk %}">
+                            {% csrf_token %}
+                            <button class="button" type="submit" aria-label="Join {{ group.name }}">Join group</button>
+                        </form>
+                    {% endif %}
+                {% endif %}
+            </article>
+        {% empty %}
+            <p class="empty-state">There are no study groups yet.</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}
