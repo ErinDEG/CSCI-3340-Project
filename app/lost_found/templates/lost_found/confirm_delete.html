@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block title %}Delete report | Campus Hub{% endblock %}
+
+{% block content %}
+<section class="feature-page" aria-labelledby="delete-report-title">
+    <h1 id="delete-report-title">Delete report</h1>
+    <form class="feature-form" method="post">
+        {% csrf_token %}
+        <p>Permanently delete your report for <strong>{{ report.item_name }}</strong>?</p>
+        <button class="button" type="submit">Delete report</button>
+        <a href="{% url 'lost_found:list' %}">Cancel</a>
+    </form>
+</section>
+{% endblock %}

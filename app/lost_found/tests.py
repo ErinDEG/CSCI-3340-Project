@@ -78,3 +78,35 @@ class ReportTests(TestCase):
         self.assertNotContains(response, "Mark resolved")
         report.refresh_from_db()
         self.assertTrue(report.resolved)
+
+    def test_only_author_can_confirm_and_delete_report(self):
+        author = get_user_model().objects.create_user(username="reporter")
+        other = get_user_model().objects.create_user(username="other")
+        report = Report.objects.create(
+            item_name="Water bottle", kind=Report.Kind.LOST, description="Blue",
+            location="Library", author=author, resolved=True,
+        )
+        list_url = reverse("lost_found:list")
+        delete_url = reverse("lost_found:delete", args=[report.pk])
+        self.assertRedirects(
+            self.client.post(delete_url), f"{reverse('login')}?next={delete_url}"
+        )
+        self.client.force_login(other)
+        self.assertNotContains(self.client.get(list_url), delete_url)
+        self.assertEqual(self.client.get(delete_url).status_code, 404)
+        self.assertEqual(self.client.post(delete_url).status_code, 404)
+
+        client = Client(enforce_csrf_checks=True)
+        client.force_login(author)
+        self.assertContains(client.get(list_url), delete_url)
+        confirmation = client.get(delete_url)
+        self.assertTemplateUsed(confirmation, "lost_found/confirm_delete.html")
+        self.assertContains(confirmation, "Water bottle")
+        self.assertEqual(client.post(delete_url).status_code, 403)
+        self.assertTrue(Report.objects.filter(pk=report.pk).exists())
+
+        token = confirmation.cookies["csrftoken"].value
+        response = client.post(delete_url, {"csrfmiddlewaretoken": token}, follow=True)
+        self.assertRedirects(response, list_url)
+        self.assertNotContains(response, "Water bottle")
+        self.assertFalse(Report.objects.filter(pk=report.pk).exists())

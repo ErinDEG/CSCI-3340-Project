@@ -20,11 +20,14 @@
                 <p class="feature-meta">{{ report.get_kind_display }}{% if report.resolved %} · Resolved{% endif %}</p>
                 <p><strong>Location</strong> {{ report.location }}</p>
                 <p class="post-body">{{ report.description }}</p>
-                {% if user.is_authenticated and report.author_id == user.pk and not report.resolved %}
-                    <form method="post" action="{% url 'lost_found:resolve' report.pk %}">
-                        {% csrf_token %}
-                        <button class="button button-secondary" type="submit" aria-label="Mark {{ report.item_name }} as resolved">Mark resolved</button>
-                    </form>
+                {% if user.is_authenticated and report.author_id == user.pk %}
+                    {% if not report.resolved %}
+                        <form method="post" action="{% url 'lost_found:resolve' report.pk %}">
+                            {% csrf_token %}
+                            <button class="button button-secondary" type="submit" aria-label="Mark {{ report.item_name }} as resolved">Mark resolved</button>
+                        </form>
+                    {% endif %}
+                    <a class="edit-link" href="{% url 'lost_found:delete' report.pk %}" aria-label="Delete report for {{ report.item_name }}">Delete report</a>
                 {% endif %}
             </article>
         {% empty %}
