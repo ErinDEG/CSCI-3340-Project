@@ -1,10 +1,11 @@
 from django.contrib.auth import views as auth_views
 from django.urls import path
 
-from . import views
+from . import views, welcome
 
 urlpatterns = [
     path("", views.home, name="home"),
+    path("welcome/", welcome.landing, name="landing"),
     path("register/", views.register, name="register"),
     path(
         "login/",

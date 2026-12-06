@@ -1,0 +1,83 @@
+<section id="calendar-preview" class="calendar-preview" aria-labelledby="calendar-title" tabindex="-1">
+    <header class="calendar-heading">
+        <h2 id="calendar-title">Campus events</h2>
+        <span>Sample content</span>
+    </header>
+
+    <div class="calendar-toolbar">
+        <div class="month-controls">
+            <h3 id="preview-month">{{ month|date:"F Y" }}</h3>
+            <nav class="month-navigation" aria-label="Sample calendar months">
+                {% if previous_month %}
+                    <a class="calendar-control month-step" href="{% url 'landing' %}{% querystring month=previous_month|date:'Y-m' %}#calendar-preview" aria-label="Previous month, {{ previous_month|date:'F Y' }}"><span aria-hidden="true">‹</span></a>
+                {% endif %}
+                <a class="calendar-control" href="{% url 'landing' %}{% querystring month=today_month|date:'Y-m' %}#calendar-preview">Today</a>
+                {% if next_month %}
+                    <a class="calendar-control month-step" href="{% url 'landing' %}{% querystring month=next_month|date:'Y-m' %}#calendar-preview" aria-label="Next month, {{ next_month|date:'F Y' }}"><span aria-hidden="true">›</span></a>
+                {% endif %}
+            </nav>
+        </div>
+
+        <form method="get" action="{% url 'landing' %}#calendar-preview" class="calendar-filter">
+            <input type="hidden" name="month" value="{{ month|date:'Y-m' }}">
+            <label for="preview-category">Category</label>
+            <select id="preview-category" name="category" class="calendar-control">
+                <option value="">All categories</option>
+                {% for value, label in categories %}
+                    <option value="{{ value }}"{% if value == category %} selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="calendar-control">Filter</button>
+        </form>
+    </div>
+
+    <div class="calendar-grid">
+        <table aria-labelledby="preview-month">
+            <thead>
+                <tr>
+                    <th scope="col" abbr="Monday">Mon</th>
+                    <th scope="col" abbr="Tuesday">Tue</th>
+                    <th scope="col" abbr="Wednesday">Wed</th>
+                    <th scope="col" abbr="Thursday">Thu</th>
+                    <th scope="col" abbr="Friday">Fri</th>
+                    <th scope="col" abbr="Saturday">Sat</th>
+                    <th scope="col" abbr="Sunday">Sun</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for week in weeks %}
+                    <tr>
+                        {% for day in week %}
+                            <td{% if not day.in_month %} class="outside-month"{% endif %}>
+                                {% if day.event %}
+                                    <a class="day-event{% if day.highlighted %} day-event--highlighted{% endif %}" href="#{{ day.event.anchor }}" aria-label="{{ day.date|date:'F j' }}, {{ day.event.title }}">
+                                        <time datetime="{{ day.date|date:'Y-m-d' }}">{{ day.date.day }}</time>
+                                        <span>{{ day.event.title }}</span>
+                                    </a>
+                                {% else %}
+                                    <time datetime="{{ day.date|date:'Y-m-d' }}"{% if day.is_today %} class="current-date" aria-current="date"{% endif %}>{{ day.date.day }}</time>
+                                {% endif %}
+                            </td>
+                        {% endfor %}
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <section class="calendar-agenda" aria-labelledby="preview-agenda-title">
+        <h3 id="preview-agenda-title">{{ month|date:"F" }} agenda</h3>
+        {% for event in agenda %}
+            <div class="agenda-row" id="{{ event.anchor }}" tabindex="-1">
+                <time datetime="{{ event.date|date:'Y-m-d' }}">{{ event.date|date:"F j" }}</time>
+                <strong>{{ event.title }}</strong>
+                <span>{{ event.location }}</span>
+                <a href="{{ event.map_url }}" aria-label="View map for {{ event.location }}">View map</a>
+            </div>
+        {% empty %}
+            <p class="agenda-empty">
+                No sample events match this month and category.
+                <a href="{% url 'landing' %}{% querystring month=sample_month|date:'Y-m' category=None %}#calendar-preview">Reset preview</a>
+            </p>
+        {% endfor %}
+    </section>
+</section>

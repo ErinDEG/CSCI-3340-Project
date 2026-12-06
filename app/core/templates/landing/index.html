@@ -1,0 +1,194 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="See campus events, browse announcements and lost and found reports, and find study groups with Campus Hub.">
+    <title>Campus Hub · Find your place on campus</title>
+    <link rel="preload" href="{% static 'fonts/host-grotesk-latin.woff2' %}" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="{% static 'css/landing.css' %}">
+</head>
+<body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <div class="utility">
+        <div class="landing-container">
+            Looking for a study group? <a href="{% url 'study_groups:list' %}">Browse groups by course.</a>
+        </div>
+    </div>
+
+    <header class="landing-container site-navigation">
+        <a class="wordmark" href="{% url 'home' %}">Campus Hub</a>
+        <nav class="navigation-links" aria-label="Campus Hub features">
+            {% include "landing/feature_links.html" %}
+        </nav>
+        <div class="account-actions">
+            {% if user.is_authenticated %}
+                <a class="plain-action" href="{% url 'profile' %}">My profile</a>
+                <form action="{% url 'logout' %}" method="post">
+                    {% csrf_token %}
+                    <button type="submit" class="pill pill--primary">Log out</button>
+                </form>
+            {% else %}
+                <a class="plain-action" href="{% url 'login' %}">Log in</a>
+                <a class="pill pill--primary" href="{% url 'register' %}">Sign up</a>
+            {% endif %}
+        </div>
+    </header>
+
+    <main id="main-content" tabindex="-1">
+        <section class="landing-container hero" aria-labelledby="hero-title">
+            <div class="hero-copy">
+                <h1 id="hero-title">Find your place on campus.</h1>
+                <p>See what’s happening, find a study group, and share what matters with other students.</p>
+                <div class="hero-actions">
+                    {% include "landing/primary_action.html" %}
+                    <a class="pill pill--secondary" href="{% url 'bulletin:board' %}">Browse the bulletin board</a>
+                </div>
+            </div>
+            {% include "landing/calendar.html" %}
+        </section>
+
+        <div class="landing-container feature-list">
+            <section class="feature-row" aria-labelledby="events-feature">
+                <div class="feature-copy">
+                    <h2 id="events-feature">Know what’s happening.</h2>
+                    <p>Browse campus events by month and category. Open a map to the venue, or follow the categories you care about to see upcoming events in one place.</p>
+                    <a class="feature-link" href="{% url 'event_list' %}">Explore campus events <span aria-hidden="true">→</span></a>
+                </div>
+                <figure class="product-figure">
+                    <figcaption class="product-heading">
+                        <span>My subscriptions</span><small>Sample content</small>
+                    </figcaption>
+                    <div class="subscription-preview">
+                        <ul class="category-list" aria-label="Example followed categories">
+                            <li class="category-selected"><span aria-hidden="true">✓</span> Academic</li>
+                            <li>Sports</li>
+                            <li>Civil</li>
+                            <li class="category-selected"><span aria-hidden="true">✓</span> Clubs</li>
+                        </ul>
+                        <div class="sample-feed">
+                            <h3>Upcoming events</h3>
+                            <article><strong>Study session</strong><span>June 9 · Library</span></article>
+                            <article><strong>Club meetup</strong><span>June 18 · Student Union</span></article>
+                        </div>
+                    </div>
+                </figure>
+            </section>
+
+            <section class="feature-row feature-row--reverse" aria-labelledby="bulletin-feature">
+                <div class="feature-copy">
+                    <h2 id="bulletin-feature">Get the word out.</h2>
+                    <p>Catch up on campus announcements on the public bulletin board. Sign in to post an announcement of your own.</p>
+                    <a class="feature-link" href="{% url 'bulletin:board' %}">Open the bulletin board <span aria-hidden="true">→</span></a>
+                </div>
+                <figure class="product-figure">
+                    <figcaption class="product-heading"><span>Bulletin board</span><small>Sample content</small></figcaption>
+                    <article class="announcement-example">
+                        <h3>Course notes swap</h3>
+                        <p>Bring a set of study notes to share with classmates at the library on Friday.</p>
+                        <span>June 5</span>
+                    </article>
+                    <article class="announcement-example">
+                        <h3>Club meeting moved</h3>
+                        <p>We’ll meet in the Student Union this week.</p>
+                        <span>June 3</span>
+                    </article>
+                </figure>
+            </section>
+
+            <section class="feature-row" aria-labelledby="lost-feature">
+                <div class="feature-copy">
+                    <h2 id="lost-feature">Get lost items back where they belong.</h2>
+                    <p>Browse lost and found reports or share an item’s description and location. You can mark your own report resolved when the item is returned.</p>
+                    <a class="feature-link" href="{% url 'lost_found:list' %}">Browse Lost &amp; Found <span aria-hidden="true">→</span></a>
+                </div>
+                <figure class="product-figure">
+                    <figcaption class="product-heading"><span>Lost &amp; Found</span><small>Sample content</small></figcaption>
+                    <ul class="sample-list">
+                        <li>
+                            <div><h3>Blue water bottle</h3><p>Library, second floor</p></div>
+                            <span class="sample-tag">Lost</span>
+                        </li>
+                        <li>
+                            <div><h3>Calculator</h3><p>Student Union information desk</p></div>
+                            <span class="sample-tag">Found</span>
+                        </li>
+                        <li>
+                            <div><h3>Umbrella</h3><p>Student Union lobby</p></div>
+                            <span class="sample-tag">Resolved</span>
+                        </li>
+                    </ul>
+                </figure>
+            </section>
+
+            <section class="feature-row feature-row--reverse" aria-labelledby="groups-feature">
+                <div class="feature-copy">
+                    <h2 id="groups-feature">Find someone to study with.</h2>
+                    <p>Browse groups by course and see how many students have joined. Sign in to join a group, leave one, or create your own.</p>
+                    <a class="feature-link" href="{% url 'study_groups:list' %}">Browse study groups <span aria-hidden="true">→</span></a>
+                </div>
+                <figure class="product-figure">
+                    <figcaption class="product-heading"><span>Study groups</span><small>Sample content</small></figcaption>
+                    <ul class="sample-list">
+                        <li>
+                            <div><h3>Algorithms practice</h3><p>CSCI 3333</p></div>
+                            <span class="member-count">4 members</span>
+                        </li>
+                        <li>
+                            <div><h3>Calculus review</h3><p>MATH 2413</p></div>
+                            <span class="member-count">3 members</span>
+                        </li>
+                        <li>
+                            <div><h3>Software engineering study group</h3><p>CSCI 3340</p></div>
+                            <span class="member-count">5 members</span>
+                        </li>
+                    </ul>
+                </figure>
+            </section>
+        </div>
+
+        <section class="landing-container questions" aria-labelledby="faq-title">
+            <h2 id="faq-title">Frequently asked questions</h2>
+            <dl class="question-grid">
+                <div>
+                    <dt>How do I use Campus Hub?</dt>
+                    <dd>Open it in a web browser and use the navigation to find what you need.</dd>
+                </div>
+                <div>
+                    <dt>Do I need an account?</dt>
+                    <dd>You can browse announcements, lost and found reports, and study groups as a guest. Sign in to use the calendar, post, or join a study group.</dd>
+                </div>
+                <div>
+                    <dt>How do event subscriptions work?</dt>
+                    <dd>Follow a category to see its upcoming events under <strong>My subscriptions</strong>.</dd>
+                </div>
+                <div>
+                    <dt>Can I update something I posted?</dt>
+                    <dd>You can edit your own events and announcements, and resolve or delete your own lost and found reports.</dd>
+                </div>
+            </dl>
+        </section>
+
+        <section class="landing-container closing" aria-labelledby="closing-title">
+            <div>
+                <h2 id="closing-title">Join your campus community.</h2>
+                <p>Start with an event, an announcement, or a study group.</p>
+            </div>
+            {% include "landing/primary_action.html" %}
+        </section>
+    </main>
+
+    <footer class="landing-container site-footer">
+        <a class="wordmark" href="{% url 'home' %}">Campus Hub</a>
+        <nav class="navigation-links" aria-label="Footer">
+            {% include "landing/feature_links.html" %}
+        </nav>
+        {% if user.is_authenticated %}
+            <a class="plain-action" href="{% url 'profile' %}">My profile</a>
+        {% else %}
+            <a class="plain-action" href="{% url 'login' %}">Log in</a>
+        {% endif %}
+    </footer>
+</body>
+</html>
