@@ -79,3 +79,24 @@ As a member of the campus community, I want one place to read and share announce
 * Guests and signed-in students can browse announcements with the newest first.
 * I can post a title and message after I sign in.
 * I can edit my own announcements. Other students cannot edit them.
+
+## Story 9. Report a lost or found item
+
+As a student, I want to share a report so others can learn where an item went missing or was found.
+
+**Acceptance criteria**
+
+* Guests and signed-in students can browse the reports.
+* After signing in, I can submit an item name, a lost/found type, a location and a description.
+* My report appears in the public list. If I authored it, I can mark it resolved or delete it after confirmation.
+* A different account cannot resolve or delete my report.
+
+## Story 10. Join a study group
+
+As a student, I want to find study partners for a course so I can join a group or start one.
+
+**Acceptance criteria**
+
+* Guests and signed-in students can browse group names, courses and member counts.
+* After signing in, I can create a group with a name and course. The app adds me as its first member.
+* I can join or leave a group without affecting other members.
