@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}Study groups | Campus Hub{% endblock %}
 
@@ -16,18 +17,43 @@
             <a class="pill pill--primary" href="{% url 'login' %}?next={{ groups_url|urlencode }}">Log in to join or create a group</a>
         {% endif %}
     </header>
+    <form class="account-form listing-filters" method="get" action="{% url 'study_groups:list' %}">
+        <div>{{ filters.q.as_field_group }}</div>
+        <div>{{ filters.scope.as_field_group }}</div>
+        <button class="pill pill--secondary" type="submit">Apply filters</button>
+        {% if filters.has_changed %}
+            <a class="pill pill--secondary" href="{% url 'study_groups:list' %}">Clear filters</a>
+        {% endif %}
+    </form>
     <div class="record-list">
         {% for group in groups %}
             <article class="feature-card">
                 <p class="category-label">{{ group.course }}</p>
                 <h2>{{ group.name }}</h2>
+                {% if group.description %}
+                    <p class="post-body">{{ group.description }}</p>
+                {% endif %}
                 <p class="feature-meta">{{ group.member_count }} member{{ group.member_count|pluralize }}</p>
+                {% if group.starts_at and group.ends_at %}
+                    <p><strong>Meetup location</strong> {{ group.location }}</p>
+                    <p>
+                        <time datetime="{{ group.starts_at|date:'c' }}">{{ group.starts_at|date:"M j, Y" }} at {{ group.starts_at|time:"g:i A" }}</time>
+                        –
+                        <time datetime="{{ group.ends_at|date:'c' }}">{% if group.ends_at|date:"Y-m-d" != group.starts_at|date:"Y-m-d" %}{{ group.ends_at|date:"M j, Y" }} at {% endif %}{{ group.ends_at|time:"g:i A T" }}</time>
+                        · {{ group.duration_label }}
+                    </p>
+                {% else %}
+                    <p class="feature-meta">Meetup schedule pending</p>
+                {% endif %}
                 {% if user.is_authenticated %}
                     {% if group.is_member %}
-                        <form class="feature-actions" method="post" action="{% url 'study_groups:leave' group.pk %}">
-                            {% csrf_token %}
-                            <button class="pill pill--secondary" type="submit" aria-label="Leave {{ group.name }}">Leave group</button>
-                        </form>
+                        <div class="feature-actions">
+                            <a class="pill pill--secondary" href="{% url 'study_groups:members' group.pk %}" aria-label="Members of {{ group.name }}">Members</a>
+                            <form method="post" action="{% url 'study_groups:leave' group.pk %}">
+                                {% csrf_token %}
+                                <button class="pill pill--danger-outline" type="submit" aria-label="Leave {{ group.name }}">Leave group</button>
+                            </form>
+                        </div>
                     {% else %}
                         <form class="feature-actions" method="post" action="{% url 'study_groups:join' group.pk %}">
                             {% csrf_token %}
@@ -35,10 +61,19 @@
                         </form>
                     {% endif %}
                 {% endif %}
+                {% if user.is_authenticated and group.created_by_id == user.pk %}
+                    <div class="feature-actions">
+                        <a class="pill pill--secondary" href="{% url 'study_groups:schedule' group.pk %}">
+                            {% if group.starts_at %}Edit meetup{% else %}Set meetup{% endif %}
+                        </a>
+                        {% include "study_groups/delete_dialog.html" %}
+                    </div>
+                {% endif %}
             </article>
         {% empty %}
-            <p class="empty-state">There are no study groups yet.</p>
+            <p class="empty-state">{% if filters.has_changed %}No groups match these filters.{% else %}There are no study groups yet.{% endif %}</p>
         {% endfor %}
     </div>
 </section>
+<script src="{% static 'js/delete_dialogs.js' %}" defer></script>
 {% endblock %}

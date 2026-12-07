@@ -1,15 +1,18 @@
 {% extends "base.html" %}
+{% load tz %}
 
-{% block title %}Create a study group | Campus Hub{% endblock %}
+{% block title %}{% if group %}Edit meetup{% else %}Create a study group{% endif %} | Campus Hub{% endblock %}
 
 {% block content %}
 <section class="account-panel feature-form-panel" aria-labelledby="group-form-title">
     <a class="back-link" href="{% url 'study_groups:list' %}">← Back to study groups</a>
-    <h1 id="group-form-title">Create a study group</h1>
+    <h1 id="group-form-title">{% if group %}Edit meetup for {{ group.name }}{% else %}Create a study group{% endif %}</h1>
+    {% get_current_timezone as campus_time_zone %}
+    <p>Enter meetup times in the campus time zone ({{ campus_time_zone }}).</p>
     <form class="account-form" method="post">
         {% csrf_token %}
         {{ form.as_div }}
-        <button class="pill pill--primary" type="submit">Create group</button>
+        <button class="pill pill--primary" type="submit">{% if group %}Save meetup{% else %}Create group{% endif %}</button>
     </form>
 </section>
 {% endblock %}

@@ -1,11 +1,20 @@
+from datetime import datetime, timezone
+
 from django.contrib.auth import get_user_model
-from django.test import Client, TestCase
+from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 
 from .models import StudyGroup
 
 
+@override_settings(TIME_ZONE="America/Chicago")
 class StudyGroupTests(TestCase):
+    schedule = {
+        "location": "Library room 204",
+        "starts_at": "2026-12-08T14:00",
+        "ends_at": "2026-12-08T15:30",
+    }
+
     @classmethod
     def setUpTestData(cls):
         cls.organizer = get_user_model().objects.create_user(username="organizer")
@@ -14,16 +23,95 @@ class StudyGroupTests(TestCase):
     def test_student_creates_group_and_automatically_joins(self):
         self.client.force_login(self.organizer)
         response = self.client.post(
-            reverse("study_groups:create"), {"name": "Final review", "course": "CSCI 3340"},
+            reverse("study_groups:create"), {"name": "Final review", "course": "CSCI 3340", **self.schedule},
             follow=True,
         )
         group = StudyGroup.objects.get()
         self.assertEqual(group.created_by, self.organizer)
+        self.assertEqual(group.description, "")
         self.assertEqual(list(group.members.all()), [self.organizer])
         self.assertContains(response, "Final review")
         self.assertContains(response, "CSCI 3340")
         self.assertContains(response, "1 member")
         self.assertContains(response, "Leave group")
+        self.assertContains(response, self.schedule["location"])
+        self.assertContains(response, "2:00 PM")
+        self.assertContains(response, "3:30 PM")
+        self.assertContains(response, "1 hr 30 min")
+        self.assertEqual(group.starts_at, datetime(2026, 12, 8, 20, tzinfo=timezone.utc))
+
+    def test_search_combines_with_my_groups_without_changing_member_counts(self):
+        review = StudyGroup.objects.create(name="Final review", course="CSCI 3340")
+        lab = StudyGroup.objects.create(name="Lab practice", course="CSCI 3340")
+        calculus = StudyGroup.objects.create(name="Calculus review", course="MATH 2413")
+        review.members.add(self.organizer, self.student)
+        lab.members.add(self.organizer)
+        calculus.members.add(self.student)
+        self.client.force_login(self.student)
+        url = reverse("study_groups:list")
+
+        for filters, expected in (
+            ({"q": " csci 3340 "}, [review, lab]),
+            ({"q": "REVIEW"}, [review, calculus]),
+            ({"scope": "mine"}, [review, calculus]),
+            ({"q": "csci", "scope": "mine"}, [review]),
+        ):
+            with self.subTest(filters=filters):
+                response = self.client.get(url, filters)
+                self.assertEqual(list(response.context["groups"]), expected)
+                self.assertContains(response, "2 members")
+        response = self.client.get(url, {"q": "calculus", "scope": "mine"})
+        self.assertContains(response, "Calculus review")
+        self.assertNotContains(response, "Final review")
+        self.assertContains(self.client.get(url, {"q": "chemistry"}), "No groups match these filters.")
+
+    def test_optional_description_is_saved_and_displayed(self):
+        self.client.force_login(self.organizer)
+        response = self.client.post(
+            reverse("study_groups:create"), {
+                "name": "Final review", "course": "CSCI 3340",
+                "description": "Bring notes on chapters 3 & 4.", **self.schedule,
+            },
+            follow=True,
+        )
+        self.assertRedirects(response, reverse("study_groups:list"))
+        self.assertEqual(StudyGroup.objects.get().description, "Bring notes on chapters 3 & 4.")
+        self.assertContains(response, "Bring notes on chapters 3 &amp; 4.")
+
+    def test_create_requires_location_and_end_after_start(self):
+        self.client.force_login(self.organizer)
+        url = reverse("study_groups:create")
+        group_fields = {"name": "Final review", "course": "CSCI 3340"}
+        response = self.client.post(url, group_fields)
+        for field in self.schedule:
+            self.assertIn(field, response.context["form"].errors)
+        response = self.client.post(url, {**group_fields, **self.schedule, "ends_at": self.schedule["starts_at"]})
+        self.assertFormError(
+            response.context["form"], "ends_at", "The end time must be after the start time."
+        )
+        self.assertFalse(StudyGroup.objects.exists())
+
+    def test_only_creator_can_schedule_an_existing_group(self):
+        group = StudyGroup.objects.create(
+            name="Final review", course="CSCI 3340", created_by=self.organizer,
+        )
+        group.members.add(self.student)
+        url = reverse("study_groups:schedule", args=[group.pk])
+        list_url = reverse("study_groups:list")
+        self.client.force_login(self.student)
+        self.assertContains(self.client.get(list_url), "Meetup schedule pending")
+        self.assertEqual(self.client.post(url, self.schedule).status_code, 404)
+        self.client.force_login(self.organizer)
+        self.assertContains(self.client.get(list_url), "Set meetup")
+        response = self.client.post(url, {
+            **self.schedule, "starts_at": "2027-03-13T23:45", "ends_at": "2027-03-14T03:15",
+        }, follow=True)
+        self.assertRedirects(response, list_url)
+        self.assertContains(response, "Mar 14, 2027")
+        self.assertContains(response, "2 hr 30 min")
+        self.assertContains(response, "Edit meetup")
+        self.assertContains(self.client.get(url), 'value="2027-03-13T23:45"')
+        self.assertEqual(list(group.members.all()), [self.student])
 
     def test_student_can_join_and_leave_without_affecting_other_members(self):
         group = StudyGroup.objects.create(name="Final review", course="CSCI 3340")
@@ -54,6 +142,29 @@ class StudyGroupTests(TestCase):
                 self.assertRedirects(self.client.post(url), reverse("landing"))
         self.assertFalse(group.members.exists())
 
+    def test_members_can_see_usernames_and_lose_access_after_leaving(self):
+        group = StudyGroup.objects.create(name="Final review", course="CSCI 3340", created_by=self.organizer)
+        group.members.add(self.organizer)
+        self.organizer.email = "private-organizer@example.com"
+        self.organizer.save(update_fields=["email"])
+        members_url = reverse("study_groups:members", args=[group.pk])
+        list_url = reverse("study_groups:list")
+        self.assertRedirects(self.client.get(members_url), reverse("landing"))
+        self.client.force_login(self.student)
+        self.assertNotContains(self.client.get(list_url), members_url)
+        self.assertEqual(self.client.get(members_url).status_code, 404)
+
+        self.client.post(reverse("study_groups:join", args=[group.pk]))
+        self.assertContains(self.client.get(list_url), members_url)
+        roster = self.client.get(members_url)
+        self.assertContains(roster, "<li>organizer · <strong>Organizer</strong></li>", html=True)
+        self.assertContains(roster, "<li>student</li>", html=True)
+        self.assertContains(roster, "2 members")
+        self.assertNotContains(roster, self.organizer.email)
+
+        self.client.post(reverse("study_groups:leave", args=[group.pk]))
+        self.assertEqual(self.client.get(members_url).status_code, 404)
+
     def test_membership_changes_require_csrf(self):
         group = StudyGroup.objects.create(name="Final review", course="CSCI 3340")
         client = Client(enforce_csrf_checks=True)
@@ -61,3 +172,35 @@ class StudyGroupTests(TestCase):
         response = client.post(reverse("study_groups:join", args=[group.pk]))
         self.assertEqual(response.status_code, 403)
         self.assertFalse(group.members.exists())
+
+    def test_only_creator_can_confirm_and_delete_group(self):
+        group = StudyGroup.objects.create(
+            name="Final review", course="CSCI 3340", created_by=self.organizer,
+        )
+        group.members.add(self.student)
+        other_group = StudyGroup.objects.create(
+            name="Other review", course="CSCI 3340", created_by=self.student,
+        )
+        other_group.members.add(self.student)
+        list_url = reverse("study_groups:list")
+        delete_url = reverse("study_groups:delete", args=[group.pk])
+        self.assertRedirects(self.client.post(delete_url), reverse("landing"))
+        self.client.force_login(self.student)
+        self.assertNotContains(self.client.get(list_url), f'data-delete-dialog="delete-group-{group.pk}"')
+        self.assertEqual(self.client.get(delete_url).status_code, 404)
+        self.assertEqual(self.client.post(delete_url).status_code, 404)
+
+        owner_client = Client(enforce_csrf_checks=True)
+        owner_client.force_login(self.organizer)
+        page = owner_client.get(list_url)
+        self.assertContains(page, f'data-delete-dialog="delete-group-{group.pk}"')
+        self.assertContains(page, 'method="dialog"')
+        self.assertContains(owner_client.get(delete_url), group.name)
+        self.assertEqual(owner_client.post(delete_url).status_code, 403)
+        self.assertTrue(StudyGroup.objects.filter(pk=group.pk).exists())
+
+        token = page.cookies["csrftoken"].value
+        response = owner_client.post(delete_url, {"csrfmiddlewaretoken": token}, follow=True)
+        self.assertRedirects(response, list_url)
+        self.assertNotContains(response, group.name)
+        self.assertEqual(list(self.student.study_groups.all()), [other_group])

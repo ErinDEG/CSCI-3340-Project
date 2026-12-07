@@ -1,0 +1,20 @@
+{% url 'study_groups:delete' group.pk as delete_url %}
+<a class="pill pill--danger" href="{{ delete_url }}" aria-haspopup="dialog"
+   data-delete-dialog="delete-group-{{ group.pk }}">Delete group</a>
+<dialog class="group-delete-dialog" id="delete-group-{{ group.pk }}"
+        aria-labelledby="delete-group-title-{{ group.pk }}"
+        aria-describedby="delete-group-message-{{ group.pk }}">
+    <h2 id="delete-group-title-{{ group.pk }}">Delete group?</h2>
+    <p id="delete-group-message-{{ group.pk }}">
+        Permanently delete <strong>{{ group.name }}</strong> and remove its memberships?
+    </p>
+    <div class="feature-actions">
+        <form method="dialog">
+            <button class="pill pill--secondary" type="submit" autofocus>Cancel</button>
+        </form>
+        <form method="post" action="{{ delete_url }}">
+            {% csrf_token %}
+            <button class="pill pill--danger" type="submit">Delete group</button>
+        </form>
+    </div>
+</dialog>

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block title %}{{ group.name }} members | Campus Hub{% endblock %}
+
+{% block content %}
+<section class="feature-page feature-page--reading" aria-labelledby="members-title">
+    <a class="back-link" href="{% url 'study_groups:list' %}">← Back to study groups</a>
+    <header class="feature-header">
+        <div>
+            <h1 id="members-title">{{ group.name }} members</h1>
+            <p>{{ group.course }} · {{ page_obj.paginator.count }} member{{ page_obj.paginator.count|pluralize }}</p>
+        </div>
+    </header>
+    <ul class="feature-card">
+        {% for member in page_obj %}
+            <li>{{ member.username }}{% if member.pk == group.created_by_id %} · <strong>Organizer</strong>{% endif %}</li>
+        {% endfor %}
+    </ul>
+    {% include "includes/pagination.html" %}
+</section>
+{% endblock %}
