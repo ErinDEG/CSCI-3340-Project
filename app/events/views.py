@@ -5,14 +5,16 @@ from datetime import date, datetime, time, timedelta
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
+from django.db.models import Q
 from django.http import Http404, HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
 from .forms import EventForm
-from .models import Event, EventSubscription
+from .models import Event, EventRSVP, EventSubscription, events_with_rsvps
 
 
 @login_required
@@ -37,7 +39,12 @@ def list_events(request):
     start = timezone.make_aware(datetime.combine(month_start, time.min))
     end = timezone.make_aware(datetime.combine(next_month, time.min))
 
-    events = Event.objects.select_related("submitted_by")
+    search = request.GET.get("q", "").strip()
+    events = events_with_rsvps(request.user)
+    if search:
+        events = events.filter(
+            Q(name__icontains=search) | Q(location__icontains=search) | Q(desc__icontains=search)
+        )
     if category:
         events = events.filter(category=category)
     scheduled = events.filter(starts_at__gte=start, starts_at__lt=end).order_by(
@@ -67,6 +74,7 @@ def list_events(request):
             "previous_month": previous_month if previous_month.year >= 2 else None,
             "next_month": next_month if next_month.year <= 9998 else None,
             "category": category,
+            "search": search,
             "categories": Event.Category.choices,
             "weeks": weeks,
             "agenda": list(events_by_day.items()),
@@ -106,8 +114,8 @@ def subscriptions(request):
         )
     )
     feed = (
-        Event.objects.filter(category__in=followed, starts_at__gte=timezone.now())
-        .select_related("submitted_by")
+        events_with_rsvps(request.user)
+        .filter(category__in=followed, starts_at__gte=timezone.now())
         .order_by("starts_at", "pk")
     )
     return render(
@@ -119,6 +127,48 @@ def subscriptions(request):
             "page_obj": Paginator(feed, 12).get_page(request.GET.get("page")),
         },
     )
+
+
+@login_required
+def my_rsvps(request):
+    past = request.GET.get("past") == "1"
+    now = timezone.now()
+    events = events_with_rsvps(request.user).filter(is_going=True)
+    if past:
+        events = events.filter(rsvp_deadline__lt=now).order_by("-starts_at", "-pk")
+    else:
+        events = events.filter(rsvp_deadline__gte=now).order_by("starts_at", "pk")
+
+    return render(
+        request,
+        "events/my_rsvps.html",
+        {"past": past, "page_obj": Paginator(events, 12).get_page(request.GET.get("page"))},
+    )
+
+
+@login_required
+@require_POST
+def update_rsvp(request, pk):
+    event = get_object_or_404(Event, pk=pk)
+    action = request.POST.get("action")
+    if action == "join":
+        if event.rsvp_open:
+            EventRSVP.objects.get_or_create(event=event, user=request.user)
+            messages.success(request, "You’re on the RSVP list.")
+        else:
+            messages.error(request, "RSVPs are closed for this event.")
+    elif action == "leave":
+        EventRSVP.objects.filter(event=event, user=request.user).delete()
+        messages.success(request, "RSVP removed.")
+    else:
+        return HttpResponseBadRequest("Choose join or leave.")
+
+    next_url = request.POST.get("next", "")
+    if url_has_allowed_host_and_scheme(
+        next_url, allowed_hosts={request.get_host()}, require_https=request.is_secure()
+    ):
+        return redirect(next_url)
+    return redirect("my_event_rsvps")
 
 
 @login_required

@@ -20,12 +20,36 @@
     --on-blue: #fcfcfd;
     --link: #2147c9;
     --selected: #eef2ff;
+    --selection: #dce5ff;
+    --danger: #a12b36;
+    --danger-hover: #84202a;
+    --on-danger: #fcfcfd;
     --radius: 8px;
     font-family: "Host Grotesk", system-ui, sans-serif;
     font-size: 16px;
     line-height: 1.5;
     color: var(--ink);
     background: var(--paper);
+}
+
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --paper: #131722;
+    --ink: #f2f4fb;
+    --reading: #d4daea;
+    --muted: #aab5ca;
+    --surface: #1d2433;
+    --line: #343e52;
+    --outline: #74829b;
+    --blue: #9bb0ff;
+    --blue-hover: #b4c3ff;
+    --on-blue: #141c32;
+    --link: #a8bdff;
+    --selected: #263450;
+    --selection: #344b77;
+    --danger: #f5a3af;
+    --danger-hover: #ffc0c9;
+    --on-danger: #2c131a;
 }
 
 * { box-sizing: border-box; }
@@ -65,7 +89,7 @@ a:hover { color: var(--ink); }
 
 ::selection {
     color: var(--ink);
-    background: #dce5ff;
+    background: var(--selection);
 }
 
 button, input, select, textarea { font: inherit; }
@@ -142,6 +166,14 @@ button, input, select, textarea { font: inherit; }
 }
 
 .account-actions form { margin: 0; }
+
+.theme-preference:not([hidden]) {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.theme-preference .calendar-control { min-width: 0; }
 
 .pill {
     display: inline-flex;
@@ -242,7 +274,7 @@ button, input, select, textarea { font: inherit; }
 .calendar-control:hover,
 .calendar-control:active {
     color: var(--ink);
-    background: var(--surface);
+    background-color: var(--surface);
 }
 
 select.calendar-control {

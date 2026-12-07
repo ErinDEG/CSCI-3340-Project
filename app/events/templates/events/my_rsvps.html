@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}My RSVPs | Campus Hub{% endblock %}
+
+{% block content %}
+<section class="feature-page" aria-labelledby="rsvps-title">
+    <header class="feature-header">
+        <h1 id="rsvps-title">My RSVPs</h1>
+        <a class="pill pill--secondary" href="{% url 'event_list' %}">Back to calendar</a>
+    </header>
+    {% include "includes/messages.html" %}
+    <nav class="feature-actions" aria-label="RSVP history">
+        <a class="pill {% if past %}pill--secondary{% else %}pill--primary{% endif %}" href="{% url 'my_event_rsvps' %}"{% if not past %} aria-current="page"{% endif %}>Upcoming</a>
+        <a class="pill {% if past %}pill--primary{% else %}pill--secondary{% endif %}" href="{% url 'my_event_rsvps' %}?past=1"{% if past %} aria-current="page"{% endif %}>Past</a>
+    </nav>
+    <section class="agenda" aria-labelledby="rsvp-events-title">
+        <h2 id="rsvp-events-title">{% if past %}Past events{% else %}Upcoming events{% endif %}</h2>
+        <div class="event-grid">
+            {% for event in page_obj %}
+                {% include "events/event_card.html" %}
+            {% empty %}
+                <p class="empty-state">{% if past %}You have no past RSVPs.{% else %}You have no upcoming RSVPs. <a href="{% url 'event_list' %}">Browse campus events</a>.{% endif %}</p>
+            {% endfor %}
+        </div>
+        {% include "includes/pagination.html" %}
+    </section>
+</section>
+{% endblock %}

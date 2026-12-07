@@ -17,6 +17,7 @@
             <a class="pill pill--primary" href="{% url 'login' %}?next={{ groups_url|urlencode }}">Log in to join or create a group</a>
         {% endif %}
     </header>
+    {% include "includes/messages.html" %}
     <form class="account-form listing-filters" method="get" action="{% url 'study_groups:list' %}">
         <div>{{ filters.q.as_field_group }}</div>
         <div>{{ filters.scope.as_field_group }}</div>
@@ -27,7 +28,7 @@
     </form>
     <div class="record-list">
         {% for group in groups %}
-            <article class="feature-card">
+            <article class="feature-card" id="group-{{ group.pk }}" tabindex="-1">
                 <p class="category-label">{{ group.course }}</p>
                 <h2>{{ group.name }}</h2>
                 {% if group.description %}
@@ -46,19 +47,28 @@
                     <p class="feature-meta">Meetup schedule pending</p>
                 {% endif %}
                 {% if user.is_authenticated %}
-                    {% if group.is_member %}
-                        <div class="feature-actions">
-                            <a class="pill pill--secondary" href="{% url 'study_groups:members' group.pk %}" aria-label="Members of {{ group.name }}">Members</a>
-                            <form method="post" action="{% url 'study_groups:leave' group.pk %}">
-                                {% csrf_token %}
-                                <button class="pill pill--danger-outline" type="submit" aria-label="Leave {{ group.name }}">Leave group</button>
-                            </form>
-                        </div>
+                    {% if group.is_removed %}
+                        <p class="feature-meta">The organizer has restricted your access.</p>
                     {% else %}
-                        <form class="feature-actions" method="post" action="{% url 'study_groups:join' group.pk %}">
-                            {% csrf_token %}
-                            <button class="pill pill--primary" type="submit" aria-label="Join {{ group.name }}">Join group</button>
-                        </form>
+                        <div class="feature-actions">
+                            {% if group.is_member or group.created_by_id == user.pk %}
+                                <a class="pill pill--primary" href="{% url 'study_groups:room' group.pk %}">
+                                    {% if group.is_member %}Open group{% else %}Manage group{% endif %}
+                                </a>
+                            {% endif %}
+                            {% if group.is_member %}
+                                <a class="pill pill--secondary" href="{% url 'study_groups:members' group.pk %}" aria-label="Members of {{ group.name }}">Members</a>
+                                <form method="post" action="{% url 'study_groups:leave' group.pk %}">
+                                    {% csrf_token %}
+                                    <button class="pill pill--danger-outline" type="submit" aria-label="Leave {{ group.name }}">Leave group</button>
+                                </form>
+                            {% else %}
+                                <form method="post" action="{% url 'study_groups:join' group.pk %}">
+                                    {% csrf_token %}
+                                    <button class="pill pill--primary" type="submit" aria-label="Join {{ group.name }}">Join group</button>
+                                </form>
+                            {% endif %}
+                        </div>
                     {% endif %}
                 {% endif %}
                 {% if user.is_authenticated and group.created_by_id == user.pk %}

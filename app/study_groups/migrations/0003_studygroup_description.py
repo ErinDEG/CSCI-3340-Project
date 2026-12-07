@@ -2,6 +2,8 @@
 
 from django.db import migrations, models
 
+from ._operations import AddSharedField
+
 
 class Migration(migrations.Migration):
 
@@ -10,7 +12,7 @@ class Migration(migrations.Migration):
     ]
 
     operations = [
-        migrations.AddField(
+        AddSharedField(
             model_name='studygroup',
             name='description',
             field=models.TextField(blank=True, max_length=500),

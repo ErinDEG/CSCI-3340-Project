@@ -1,6 +1,6 @@
 from django import forms
 
-from .models import StudyGroup
+from .models import GroupMessage, StudyGroup
 
 
 class StudyGroupFilterForm(forms.Form):
@@ -40,13 +40,24 @@ class StudyGroupScheduleForm(forms.ModelForm):
         return data
 
 
+class StudyGroupDetailsForm(forms.ModelForm):
+    class Meta:
+        model = StudyGroup
+        fields = ["name", "course", "description"]
+        labels = {"name": "Group name", "course": "Course or subject", "description": "Description (optional)"}
+        widgets = {"description": forms.Textarea(attrs={"rows": 3})}
+
+
 class StudyGroupForm(StudyGroupScheduleForm):
     class Meta(StudyGroupScheduleForm.Meta):
-        fields = ["name", "course", "description", *StudyGroupScheduleForm.Meta.fields]
-        labels = {
-            **StudyGroupScheduleForm.Meta.labels,
-            "name": "Group name", "course": "Course or subject", "description": "Description (optional)",
-        }
-        widgets = {
-            **StudyGroupScheduleForm.Meta.widgets, "description": forms.Textarea(attrs={"rows": 3}),
-        }
+        fields = [*StudyGroupDetailsForm.Meta.fields, *StudyGroupScheduleForm.Meta.fields]
+        labels = {**StudyGroupScheduleForm.Meta.labels, **StudyGroupDetailsForm.Meta.labels}
+        widgets = {**StudyGroupScheduleForm.Meta.widgets, **StudyGroupDetailsForm.Meta.widgets}
+
+
+class GroupMessageForm(forms.ModelForm):
+    class Meta:
+        model = GroupMessage
+        fields = ["body"]
+        labels = {"body": "Message"}
+        widgets = {"body": forms.Textarea(attrs={"rows": 3})}

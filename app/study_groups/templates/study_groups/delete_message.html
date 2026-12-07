@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block title %}Delete group message | Campus Hub{% endblock %}
+
+{% block content %}
+<section class="account-panel feature-form-panel" aria-labelledby="delete-message-title">
+    <h1 id="delete-message-title">Delete message</h1>
+    <form class="account-form" method="post">
+        {% csrf_token %}
+        <p>Permanently delete this message from {{ group.name }}?</p>
+        <p class="post-body">{{ message.body }}</p>
+        <footer class="feature-actions">
+            <button class="pill pill--danger" type="submit">Delete message</button>
+            <a class="pill pill--secondary" href="{% url 'study_groups:room' group.pk %}">Cancel</a>
+        </footer>
+    </form>
+</section>
+{% endblock %}

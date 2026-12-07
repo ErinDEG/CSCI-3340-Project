@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block title %}{{ group.name }} | Campus Hub{% endblock %}
+
+{% block content %}
+<section class="feature-page" aria-labelledby="group-title">
+    <header class="feature-header">
+        <div>
+            <a class="back-link" href="{% url 'study_groups:list' %}">← Back to study groups</a>
+            <p class="category-label">{{ group.course }}</p>
+            <h1 id="group-title">{{ group.name }}</h1>
+            {% if group.description %}<p class="post-body">{{ group.description }}</p>{% endif %}
+        </div>
+        {% if is_organizer %}
+            <a class="pill pill--secondary" href="{% url 'study_groups:edit' group.pk %}">Edit group details</a>
+        {% endif %}
+    </header>
+    {% include "includes/messages.html" %}
+
+    <div class="study-room">
+        <section aria-labelledby="discussion-title">
+            <div class="section-heading">
+                <h2 id="discussion-title">Discussion</h2>
+                <span class="feature-meta">Newest first</span>
+            </div>
+            {% if is_member %}
+                <form class="account-form" method="post" action="{% url 'study_groups:room' group.pk %}">
+                    {% csrf_token %}
+                    {{ form.as_div }}
+                    <button class="pill pill--primary" type="submit">Send message</button>
+                </form>
+            {% else %}
+                <p class="feature-meta">Rejoin the group to send messages.</p>
+            {% endif %}
+            <div class="group-discussion">
+                {% for message in page_obj %}
+                    <article class="feature-card">
+                        <div class="section-heading">
+                            <strong>{{ message.author.username|default:"Former member" }}</strong>
+                            <time class="feature-meta" datetime="{{ message.created_at|date:'c' }}">{{ message.created_at|date:"M j, Y · g:i a" }}</time>
+                        </div>
+                        <p class="post-body">{{ message.body }}</p>
+                        {% if is_organizer or message.author_id == user.pk %}
+                            <a class="edit-link" href="{% url 'study_groups:delete_message' group.pk message.pk %}">Delete message</a>
+                        {% endif %}
+                    </article>
+                {% empty %}
+                    <p class="empty-state">No messages yet.</p>
+                {% endfor %}
+            </div>
+            {% include "includes/pagination.html" %}
+        </section>
+
+        <aside class="group-members" aria-label="Group membership">
+            <section class="feature-card" aria-labelledby="members-title">
+                <h2 id="members-title">Members</h2>
+                {% if group.created_by %}
+                    <p class="feature-meta">Organized by {{ group.created_by.username }}</p>
+                {% endif %}
+                <ul class="group-member-list">
+                    {% for member in members %}
+                        <li>
+                            <span>{{ member.username }}{% if member.pk == group.created_by_id %} <small class="category-label">Organizer</small>{% endif %}</span>
+                            {% if is_organizer and member.pk != user.pk %}
+                                <form method="post" action="{% url 'study_groups:remove_member' group.pk member.pk %}">
+                                    {% csrf_token %}
+                                    <button class="calendar-control" type="submit" aria-label="Remove {{ member.username }} from the group">Remove</button>
+                                </form>
+                            {% endif %}
+                        </li>
+                    {% empty %}
+                        <li>No current members.</li>
+                    {% endfor %}
+                </ul>
+            </section>
+            {% if is_organizer and removed_members %}
+                <section class="feature-card" aria-labelledby="removed-title">
+                    <h2 id="removed-title">Removed members</h2>
+                    <ul class="group-member-list">
+                        {% for member in removed_members %}
+                            <li>
+                                <span>{{ member.username }}</span>
+                                <form method="post" action="{% url 'study_groups:allow_member' group.pk member.pk %}">
+                                    {% csrf_token %}
+                                    <button class="calendar-control" type="submit" aria-label="Allow {{ member.username }} to rejoin">Allow rejoin</button>
+                                </form>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </section>
+            {% endif %}
+        </aside>
+    </div>
+</section>
+{% endblock %}
