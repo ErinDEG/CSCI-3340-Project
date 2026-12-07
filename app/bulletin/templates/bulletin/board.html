@@ -17,9 +17,16 @@
         {% endif %}
     </header>
     {% include "includes/messages.html" %}
+    <form class="listing-filter board-filter" method="get" aria-label="Filter announcements">
+        {% include "includes/listing_filters.html" with search_label="Search announcements" search_placeholder="Title or message" %}
+        {% if search or category %}
+            <a href="{% url 'bulletin:board' %}">Clear</a>
+        {% endif %}
+    </form>
     <div class="bulletin-list">
         {% for announcement in page_obj %}
             <article class="feature-card announcement">
+                <p class="category-label">{{ announcement.get_category_display }}</p>
                 <h2>{{ announcement.title }}</h2>
                 <p class="feature-meta">
                     {% if announcement.author %}{{ announcement.author.username }}{% else %}Former member{% endif %}
@@ -27,11 +34,14 @@
                 </p>
                 <p class="post-body">{{ announcement.body }}</p>
                 {% if user.is_authenticated and announcement.author_id == user.id %}
-                    <a class="edit-link" href="{% url 'bulletin:edit' announcement.pk %}" aria-label="Edit {{ announcement.title }}">Edit announcement</a>
+                    <div class="feature-actions">
+                        <a class="edit-link" href="{% url 'bulletin:edit' announcement.pk %}" aria-label="Edit {{ announcement.title }}">Edit announcement</a>
+                        <a class="edit-link" href="{% url 'bulletin:delete' announcement.pk %}" aria-label="Delete {{ announcement.title }}">Delete announcement</a>
+                    </div>
                 {% endif %}
             </article>
         {% empty %}
-            <p class="empty-state">There are no announcements yet.</p>
+            <p class="empty-state">{% if search or category %}No announcements match your filters.{% else %}There are no announcements yet.{% endif %}</p>
         {% endfor %}
     </div>
     {% include "includes/pagination.html" %}

@@ -2,6 +2,7 @@ from urllib.parse import urlencode
 
 from django.conf import settings
 from django.db import models
+from django.utils import timezone
 
 
 class Event(models.Model):
@@ -40,6 +41,21 @@ class Event(models.Model):
     def map_url(self):
         query = urlencode({"api": 1, "query": self.location})
         return f"https://www.google.com/maps/search/?{query}"
+
+    @property
+    def rsvp_open(self):
+        deadline = self.ends_at or self.starts_at
+        return deadline is not None and deadline >= timezone.now()
+
+
+class EventRSVP(models.Model):
+    event = models.ForeignKey(Event, on_delete=models.CASCADE, related_name="rsvps")
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["event", "user"], name="unique_event_rsvp")
+        ]
 
 
 class EventSubscription(models.Model):

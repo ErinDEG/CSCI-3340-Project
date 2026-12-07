@@ -10,6 +10,7 @@
             <p>Explore the calendar or follow the categories you want to keep up with.</p>
         </div>
         <div class="feature-actions">
+            <a class="pill pill--secondary" href="{% url 'my_event_rsvps' %}">My RSVPs</a>
             <a class="pill pill--secondary" href="{% url 'event_subscriptions' %}">My subscriptions</a>
             <a class="pill pill--primary" href="{% url 'add_event' %}">Add an event</a>
         </div>
@@ -30,16 +31,12 @@
                     {% endif %}
                 </nav>
             </div>
-            <form class="calendar-filter" method="get">
+            <form class="listing-filter" method="get">
                 <input type="hidden" name="month" value="{{ month_start|date:'Y-m' }}">
-                <label for="category-filter">Category</label>
-                <select class="calendar-control" name="category" id="category-filter">
-                    <option value="">All categories</option>
-                    {% for value, label in categories %}
-                        <option value="{{ value }}"{% if category == value %} selected{% endif %}>{{ label }}</option>
-                    {% endfor %}
-                </select>
-                <button class="calendar-control" type="submit">Filter</button>
+                {% include "includes/listing_filters.html" with search_label="Search events" search_placeholder="Name, venue, or description" %}
+                {% if search or category %}
+                    <a href="{% url 'event_list' %}{% querystring month=month_start|date:'Y-m' q=None category=None %}">Clear</a>
+                {% endif %}
             </form>
         </div>
 
@@ -90,7 +87,7 @@
                 </div>
             </section>
         {% empty %}
-            <p class="empty-state">No events match this month and category.</p>
+            <p class="empty-state">No events match this month and your filters.</p>
         {% endfor %}
         {% if unscheduled %}
             <details class="calendar-panel unscheduled">

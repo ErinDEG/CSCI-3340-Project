@@ -6,7 +6,7 @@ from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
-from .models import Event, EventSubscription
+from .models import Event, EventRSVP, EventSubscription
 
 
 @override_settings(TIME_ZONE="America/Chicago")
@@ -173,3 +173,96 @@ class EventTests(TestCase):
         )
         self.assertEqual(response.status_code, 403)
         self.assertFalse(EventSubscription.objects.exists())
+
+    def test_event_search_matches_venue_and_description_with_category_filter(self):
+        self.client.force_login(self.student)
+        starts_at = datetime(2026, 11, 10, 12, tzinfo=utc_timezone.utc)
+        for name, location, description, category in (
+            ("Campus tour", "Library hall", "", Event.Category.CLUBS),
+            ("Reading group", "Main hall", "Meet at the library", Event.Category.CLUBS),
+            ("Pick-up game", "Library field", "", Event.Category.SPORTS),
+            ("Board games", "Student Union", "", Event.Category.CLUBS),
+        ):
+            Event.objects.create(
+                name=name, location=location, desc=description,
+                category=category, starts_at=starts_at,
+            )
+
+        response = self.client.get(
+            reverse("event_list"), {"month": "2026-11", "q": "library", "category": "clubs"}
+        )
+        self.assertContains(response, "Campus tour")
+        self.assertContains(response, "Reading group")
+        self.assertNotContains(response, "Pick-up game")
+        self.assertNotContains(response, "Board games")
+        self.assertContains(response, "month=2026-12&amp;q=library&amp;category=clubs")
+
+    def test_rsvp_is_personal_and_repeated_requests_do_not_duplicate_it(self):
+        event = Event.objects.create(
+            name="Open house", location="Hall", starts_at=timezone.now() + timedelta(days=1)
+        )
+        update_url = reverse("update_event_rsvp", args=[event.pk])
+        rsvps_url = reverse("my_event_rsvps")
+        calendar_url = reverse(
+            "event_list", query={"month": timezone.localtime(event.starts_at).strftime("%Y-%m")}
+        )
+        self.assertRedirects(
+            self.client.get(rsvps_url), f"{reverse('login')}?next={rsvps_url}"
+        )
+        self.client.force_login(self.student)
+        self.assertEqual(self.client.get(update_url).status_code, 405)
+        self.assertContains(self.client.get(calendar_url), "RSVP for Open house")
+        for _ in range(2):
+            self.assertRedirects(
+                self.client.post(update_url, {"action": "join", "next": calendar_url}),
+                calendar_url,
+            )
+        self.assertEqual(EventRSVP.objects.count(), 1)
+        self.assertContains(self.client.get(rsvps_url), "Cancel RSVP for Open house")
+
+        self.client.force_login(self.other_student)
+        self.assertNotContains(self.client.get(rsvps_url), "Open house")
+        calendar = self.client.get(calendar_url)
+        self.assertContains(calendar, "1 going")
+        self.assertNotContains(calendar, "You’re going")
+        self.client.post(update_url, {"action": "leave", "user": self.student.pk})
+        self.assertEqual(EventRSVP.objects.get().user, self.student)
+
+        self.client.force_login(self.student)
+        self.assertRedirects(
+            self.client.post(update_url, {"action": "leave", "next": "https://example.org/"}),
+            rsvps_url,
+        )
+        self.assertFalse(EventRSVP.objects.exists())
+        self.assertNotContains(self.client.get(rsvps_url), "Open house")
+
+    def test_past_rsvps_are_viewable_and_new_rsvps_require_an_open_event(self):
+        now = timezone.now()
+        ended = Event.objects.create(
+            name="Past workshop", location="Hall", starts_at=now - timedelta(days=2)
+        )
+        ongoing = Event.objects.create(
+            name="Open workshop", location="Hall",
+            starts_at=now - timedelta(days=1), ends_at=now + timedelta(days=1),
+        )
+        unknown = Event.objects.create(name="Undated workshop", location="Hall")
+        self.client.force_login(self.student)
+        rsvps_url = reverse("my_event_rsvps")
+        for event in (ended, unknown, ongoing):
+            self.client.post(reverse("update_event_rsvp", args=[event.pk]), {"action": "join"})
+        self.assertEqual(list(EventRSVP.objects.values_list("event", flat=True)), [ongoing.pk])
+
+        EventRSVP.objects.create(event=ended, user=self.student)
+        self.assertNotContains(self.client.get(rsvps_url), "Past workshop")
+        self.assertContains(self.client.get(rsvps_url), "Open workshop")
+        self.assertContains(self.client.get(rsvps_url, {"past": "1"}), "Past workshop")
+
+    def test_rsvp_requires_csrf(self):
+        event = Event.objects.create(
+            name="Open house", location="Hall", starts_at=timezone.now() + timedelta(days=1)
+        )
+        client = Client(enforce_csrf_checks=True)
+        client.force_login(self.student)
+        response = client.post(reverse("update_event_rsvp", args=[event.pk]), {"action": "join"})
+        self.assertEqual(response.status_code, 403)
+        self.assertFalse(EventRSVP.objects.exists())

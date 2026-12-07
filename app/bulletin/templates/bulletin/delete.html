@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}Delete announcement | Campus Hub{% endblock %}
+
+{% block content %}
+<section class="account-panel feature-form-panel" aria-labelledby="delete-announcement-title">
+    <h1 id="delete-announcement-title">Delete announcement</h1>
+    <form class="account-form" method="post">
+        {% csrf_token %}
+        <p>Permanently delete <strong>{{ announcement.title }}</strong>?</p>
+        <footer class="feature-actions">
+            <button class="pill pill--danger" type="submit">Delete announcement</button>
+            <a class="pill pill--secondary" href="{% url 'bulletin:board' %}">Cancel</a>
+        </footer>
+    </form>
+</section>
+{% endblock %}

@@ -10,14 +10,15 @@ Follow the [README setup](../README.md#run-locally) and start Django. Open <http
 
 ## Campus events
 
-1. Sign in and select **Campus events**. Use the previous and next month controls and the category filter to narrow the calendar and agenda.
+1. Sign in and select **Campus events**. Use the previous and next month controls to change months. Search by name, venue, or description and use the category filter to narrow the calendar and agenda.
 2. Choose **Add an event**, enter a name, location, start time and category, then save. If you add an end time, enter one after the start time.
 3. In the agenda, select **View map** to open the location in Google Maps. Use the edit action on an event you authored to correct it.
 4. Open **My subscriptions**. Follow a category and confirm that an upcoming event in that category appears in your feed. Unfollow to remove those events from your feed.
+5. Choose **RSVP** on an upcoming event. Open **My RSVPs** to see upcoming events and past RSVPs. Choose **Cancel RSVP** to remove a response.
 
 ## Bulletin board
 
-Open **Bulletin board** to browse the newest announcements. Sign in to post a title and message. You can edit an announcement you wrote. Guests can read the board.
+Open **Bulletin board** to browse the newest announcements. Search by title or message, or filter by category. Guests can use both filters. Sign in to post a title, category, and message. Use **Edit announcement** to update your post. To remove it, choose **Delete announcement** and confirm.
 
 ## Lost & Found
 

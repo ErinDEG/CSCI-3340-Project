@@ -173,6 +173,36 @@
 
 .announcement .post-body { margin-top: 12px; }
 
+.listing-filter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 10px 12px;
+}
+
+.board-filter { margin-bottom: 18px; }
+
+.listing-filter > div {
+    display: grid;
+    gap: 4px;
+    max-width: 100%;
+}
+
+.listing-filter label {
+    font-size: .875rem;
+    font-weight: 650;
+}
+
+.listing-filter input {
+    display: block;
+    min-width: 0;
+    width: min(100%, 15rem);
+    font: inherit;
+    font-size: .875rem;
+}
+
+.listing-filter > a { align-self: center; }
+
 .page-links {
     margin-top: 18px;
     color: var(--muted);
