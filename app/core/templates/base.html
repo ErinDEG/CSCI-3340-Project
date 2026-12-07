@@ -47,16 +47,5 @@
         {% block content %}{% endblock %}
     </main>
 
-    <footer class="page-container site-footer">
-        <a class="wordmark" href="{% if user.is_authenticated %}{% url 'home' %}{% else %}{% url 'landing' %}{% endif %}">Campus Hub</a>
-        {% if user.is_authenticated %}
-            <nav class="navigation-links" aria-label="Footer">
-                {% include "includes/feature_links.html" %}
-            </nav>
-            <a class="plain-action" href="{% url 'profile' %}">My profile</a>
-        {% else %}
-            <a class="plain-action" href="{% url 'login' %}">Log in</a>
-        {% endif %}
-    </footer>
 </body>
 </html>
