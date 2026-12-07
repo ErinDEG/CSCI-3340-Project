@@ -342,6 +342,15 @@
     padding-inline-start: 20px;
 }
 
+.account-form > .delete-confirmation {
+    justify-self: stretch;
+    margin: 0;
+    padding: 12px 16px;
+    border: 1px solid var(--outline);
+    background: #7e7e7e25;
+    color: var(--ink);
+}
+
 .status {
     margin-bottom: 14px;
     padding: 10px 14px;
