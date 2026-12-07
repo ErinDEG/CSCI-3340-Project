@@ -9,18 +9,18 @@
             <h1 id="subscriptions-title">My subscriptions</h1>
             <p>Follow a category to see its upcoming events here.</p>
         </div>
-        <a class="button button-secondary" href="{% url 'event_list' %}">Back to calendar</a>
+        <a class="pill pill--secondary" href="{% url 'event_list' %}">Back to calendar</a>
     </header>
     {% include "includes/messages.html" %}
     <div class="subscription-grid">
         {% for value, label in categories %}
-            <form class="feature-card subscription-card" method="post" action="{% url 'update_event_subscription' value %}">
+            <form class="feature-card subscription-card"{% if value in followed %} data-following="true"{% endif %} method="post" action="{% url 'update_event_subscription' value %}">
                 {% csrf_token %}
                 <h2>{{ label }}</h2>
                 {% if value in followed %}
-                    <button class="button button-secondary" type="submit" name="action" value="unfollow" aria-label="Unfollow {{ label }}">Unfollow</button>
+                    <button class="pill pill--secondary" type="submit" name="action" value="unfollow" aria-label="Unfollow {{ label }}">Unfollow</button>
                 {% else %}
-                    <button class="button" type="submit" name="action" value="follow" aria-label="Follow {{ label }}">Follow</button>
+                    <button class="pill pill--primary" type="submit" name="action" value="follow" aria-label="Follow {{ label }}">Follow</button>
                 {% endif %}
             </form>
         {% endfor %}

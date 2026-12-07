@@ -3,17 +3,17 @@
 {% block title %}Bulletin board | Campus Hub{% endblock %}
 
 {% block content %}
-<section class="feature-page board" aria-labelledby="board-title">
+<section class="feature-page feature-page--reading" aria-labelledby="board-title">
     <header class="feature-header">
         <div>
             <h1 id="board-title">Bulletin board</h1>
             <p>Read the latest announcements from the campus community.</p>
         </div>
         {% if user.is_authenticated %}
-            <a class="button" href="{% url 'bulletin:post' %}">Post announcement</a>
+            <a class="pill pill--primary" href="{% url 'bulletin:post' %}">Post announcement</a>
         {% else %}
             {% url 'bulletin:post' as post_url %}
-            <a class="button" href="{% url 'login' %}?next={{ post_url|urlencode }}">Log in to post</a>
+            <a class="pill pill--primary" href="{% url 'login' %}?next={{ post_url|urlencode }}">Log in to post</a>
         {% endif %}
     </header>
     {% include "includes/messages.html" %}

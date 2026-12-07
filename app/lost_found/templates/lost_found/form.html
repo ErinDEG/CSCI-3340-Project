@@ -3,13 +3,13 @@
 {% block title %}Report an item | Campus Hub{% endblock %}
 
 {% block content %}
-<section class="feature-page" aria-labelledby="report-title">
+<section class="account-panel feature-form-panel" aria-labelledby="report-title">
+    <a class="back-link" href="{% url 'lost_found:list' %}">← Back to Lost &amp; Found</a>
     <h1 id="report-title">Report a lost or found item</h1>
-    <form class="feature-form" method="post">
+    <form class="account-form" method="post">
         {% csrf_token %}
-        {{ form.as_p }}
-        <button class="button" type="submit">Post report</button>
-        <a href="{% url 'lost_found:list' %}">Cancel</a>
+        {{ form.as_div }}
+        <button class="pill pill--primary" type="submit">Post report</button>
     </form>
 </section>
 {% endblock %}

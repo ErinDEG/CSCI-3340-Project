@@ -13,7 +13,7 @@
         <form class="account-form" method="post">
             {% csrf_token %}
             {{ form.as_div }}
-            <button class="button" type="submit">Save profile</button>
+            <button class="pill pill--primary" type="submit">Save profile</button>
         </form>
     </section>
 {% endblock %}

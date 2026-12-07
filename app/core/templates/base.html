@@ -5,33 +5,47 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}Campus Hub{% endblock %}</title>
+    {% block description %}{% endblock %}
+    <link rel="preload" href="{% static 'fonts/host-grotesk-latin.woff2' %}" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
-    <link rel="stylesheet" href="{% static 'css/features.css' %}">
+    {% block page_styles %}<link rel="stylesheet" href="{% static 'css/features.css' %}">{% endblock %}
 </head>
 <body>
-    <header class="site-header">
-        <nav class="shell navigation" aria-label="Main navigation">
-            <a class="brand" href="{% url 'home' %}">Campus Hub</a>
-            <div class="nav-actions">
-                <a href="{% url 'event_list' %}">Campus events</a>
-                <a href="{% url 'bulletin:board' %}">Bulletin board</a>
-                <a href="{% url 'lost_found:list' %}">Lost &amp; Found</a>
-                <a href="{% url 'study_groups:list' %}">Study groups</a>
-                {% if user.is_authenticated %}
-                    <a href="{% url 'profile' %}">My profile</a>
-                    <form action="{% url 'logout' %}" method="post">
-                        {% csrf_token %}
-                        <button class="button button-secondary" type="submit">Log out</button>
-                    </form>
-                {% else %}
-                    <a href="{% url 'login' %}">Log in</a>
-                    <a class="button" href="{% url 'register' %}">Sign up</a>
-                {% endif %}
-            </div>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    {% block utility %}{% endblock %}
+    <header class="page-container site-navigation">
+        <a class="wordmark" href="{% url 'home' %}">Campus Hub</a>
+        <nav class="navigation-links" aria-label="Campus Hub features">
+            {% include "includes/feature_links.html" with highlight_current=True %}
         </nav>
+        <div class="account-actions">
+            {% if user.is_authenticated %}
+                <a class="plain-action" href="{% url 'profile' %}">My profile</a>
+                <form action="{% url 'logout' %}" method="post">
+                    {% csrf_token %}
+                    <button type="submit" class="pill pill--secondary">Log out</button>
+                </form>
+            {% else %}
+                <a class="plain-action" href="{% url 'login' %}">Log in</a>
+                <a class="pill pill--primary" href="{% url 'register' %}">Sign up</a>
+            {% endif %}
+        </div>
     </header>
-    <main class="shell">
+
+    <main id="main-content" class="{% block main_class %}page-container app-main{% endblock %}" tabindex="-1">
         {% block content %}{% endblock %}
     </main>
+
+    <footer class="page-container site-footer">
+        <a class="wordmark" href="{% url 'home' %}">Campus Hub</a>
+        <nav class="navigation-links" aria-label="Footer">
+            {% include "includes/feature_links.html" %}
+        </nav>
+        {% if user.is_authenticated %}
+            <a class="plain-action" href="{% url 'profile' %}">My profile</a>
+        {% else %}
+            <a class="plain-action" href="{% url 'login' %}">Log in</a>
+        {% endif %}
+    </footer>
 </body>
 </html>

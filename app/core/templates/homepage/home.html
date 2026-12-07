@@ -1,33 +1,31 @@
 {% extends "base.html" %}
 
 {% block content %}
-    <section class="hero" aria-labelledby="home-title">
+    <section class="home-intro" aria-labelledby="home-title">
         {% if user.is_authenticated %}
             <h1 id="home-title">Welcome, {{ user.first_name|default:user.username }}.</h1>
             <p>Find campus events and catch up on student announcements.</p>
             <div class="hero-actions">
-                <a class="button" href="{% url 'event_list' %}">Browse events</a>
-                <a class="button button-secondary" href="{% url 'add_event' %}">Add an event</a>
-                <a class="button button-secondary" href="{% url 'bulletin:board' %}">Read announcements</a>
+                <a class="pill pill--primary" href="{% url 'event_list' %}">Browse events</a>
+                <a class="pill pill--secondary" href="{% url 'add_event' %}">Add an event</a>
+                <a class="pill pill--secondary" href="{% url 'bulletin:board' %}">Read announcements</a>
             </div>
         {% else %}
             <h1 id="home-title">Find your place on campus.</h1>
             <p>Join Campus Hub to discover events, share what you’re organizing, and connect with other students.</p>
             <div class="hero-actions">
-                <a class="button" href="{% url 'register' %}">Create an account</a>
-                <a class="button button-secondary" href="{% url 'event_list' %}">Browse events</a>
-                <a class="button button-secondary" href="{% url 'bulletin:board' %}">Read announcements</a>
+                <a class="pill pill--primary" href="{% url 'register' %}">Create an account</a>
+                <a class="pill pill--secondary" href="{% url 'event_list' %}">Browse events</a>
+                <a class="pill pill--secondary" href="{% url 'bulletin:board' %}">Read announcements</a>
             </div>
         {% endif %}
     </section>
 
     <section class="upcoming" aria-labelledby="upcoming-title">
         <h2 id="upcoming-title">Coming next</h2>
-        <div class="feature-grid">
-            <article>
-                <h3>Borrowing and lending</h3>
-                <p>Share textbooks, calculators, and other supplies.</p>
-            </article>
-        </div>
+        <article class="feature-card">
+            <h3>Borrowing and lending</h3>
+            <p>Share textbooks, calculators, and other supplies.</p>
+        </article>
     </section>
 {% endblock %}
