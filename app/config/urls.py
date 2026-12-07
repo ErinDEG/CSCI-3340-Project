@@ -24,4 +24,6 @@ urlpatterns = [
     path('bulletin/', include("bulletin.urls")),
     path('lost-found/', include("lost_found.urls")),
     path('study-groups/', include("study_groups.urls")),
+    path('easy-borrow/', include("borrow_buddy.urls")),
+    path('borrow-buddy/', include("borrow_buddy.urls", namespace="borrow_buddy_legacy")),
 ]

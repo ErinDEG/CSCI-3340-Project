@@ -6,9 +6,9 @@ Campus Hub uses Django's URL dispatch, views, forms and templates. The `config` 
 | --- | --- | --- |
 | `core` | `/` | Django authentication validates registration and login. Profile changes apply to the current user. |
 | `events` | `/events/` | Login is required. A category can be followed once per user. A new event requires a valid schedule and category. Its author can edit it. |
-| `bulletin` | `/bulletin/` | The board is public and newest-first. Posting requires login. Editing requires ownership. |
-| `lost_found` | `/lost-found/` | The list is public. Creation requires login. Only the author can resolve or delete their report. |
-| `study_groups` | `/study-groups/` | The list is public. Creation and membership changes require login. Each membership belongs to one student and one group. |
+| `bulletin` | `/bulletin/` | Signed-in students can read the newest-first board and post. Editing requires ownership. |
+| `lost_found` | `/lost-found/` | Browsing and posting require login. Only the author can resolve or delete their report. |
+| `study_groups` | `/study-groups/` | Browsing, creation, and membership changes require login. Each membership belongs to one student and one group. |
 
 ## UML use-case view
 
@@ -21,7 +21,8 @@ flowchart LR
     Author["«actor» Record author"]
 
     subgraph Hub["Campus Hub"]
-        Public([Browse public boards and study groups])
+        Preview([Explore the sample calendar and feature demos])
+        Browse([Browse boards and study groups])
         Account([Register or log in])
         Profile([Edit own profile])
         Calendar([Browse events and follow categories])
@@ -31,9 +32,9 @@ flowchart LR
         Manage([Resolve or delete own Lost & Found report])
     end
 
-    Guest --- Public
+    Guest --- Preview
     Guest --- Account
-    Student --- Public
+    Student --- Browse
     Student --- Profile
     Student --- Calendar
     Student --- Create

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}{% if show_mine %}My listings{% else %}EasyBorrow{% endif %} | Campus Hub{% endblock %}
+
+{% block content %}
+<section class="feature-page" aria-labelledby="listing-title">
+    <header class="feature-header">
+        <div>
+            {% if show_mine %}
+                <h1 id="listing-title">My listings</h1>
+                <p>Mark items as borrowed after handing them over and available when they’re returned.</p>
+            {% else %}
+                <h1 id="listing-title">EasyBorrow</h1>
+                <p>Find items to borrow from other students. Arrange the loan in person.</p>
+            {% endif %}
+        </div>
+        <div class="feature-actions">
+            {% url 'borrow_buddy:create' as create_url %}
+            {% if user.is_authenticated %}
+                {% if show_mine %}
+                    <a class="pill pill--secondary" href="{% url 'borrow_buddy:list' %}">Browse available items</a>
+                {% else %}
+                    <a class="pill pill--secondary" href="{% url 'borrow_buddy:mine' %}">My listings</a>
+                {% endif %}
+                <a class="pill pill--secondary" href="{% url 'borrow_buddy:inquiries' %}">Inquiries</a>
+                <a class="pill pill--primary" href="{{ create_url }}">List an item</a>
+            {% else %}
+                <a class="pill pill--primary" href="{% url 'login' %}?next={{ create_url|urlencode }}">Log in to list an item</a>
+            {% endif %}
+        </div>
+    </header>
+    <div class="record-list">
+        {% for listing in page_obj %}
+            <article class="feature-card">
+                <h2><a href="{% url 'borrow_buddy:detail' listing.pk %}">{{ listing.item_name }}</a></h2>
+                {% include "borrow_buddy/listing_info.html" %}
+                {% include "borrow_buddy/listing_actions.html" %}
+            </article>
+        {% empty %}
+            <p class="empty-state">{% if show_mine %}You haven’t listed any items yet.{% else %}There are no items available to borrow right now.{% endif %}</p>
+        {% endfor %}
+    </div>
+    {% include "includes/pagination.html" %}
+</section>
+{% endblock %}

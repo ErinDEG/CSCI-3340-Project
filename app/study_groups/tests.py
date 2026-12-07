@@ -43,15 +43,15 @@ class StudyGroupTests(TestCase):
         self.assertContains(response, "Join group")
         self.assertEqual(list(group.members.all()), [self.organizer])
 
-    def test_guests_can_browse_but_writes_require_login(self):
+    def test_guests_are_sent_to_preview_for_browsing_and_writes(self):
         group = StudyGroup.objects.create(name="Final review", course="CSCI 3340")
-        response = self.client.get(reverse("study_groups:list"))
-        self.assertContains(response, "Final review")
-        self.assertContains(response, "Log in to join or create a group")
+        response = self.client.get(reverse("study_groups:list"), follow=True)
+        self.assertRedirects(response, reverse("landing"))
+        self.assertNotContains(response, "Final review")
         for name, args in [("create", []), ("join", [group.pk]), ("leave", [group.pk])]:
             with self.subTest(action=name):
                 url = reverse(f"study_groups:{name}", args=args)
-                self.assertRedirects(self.client.post(url), f"{reverse('login')}?next={url}")
+                self.assertRedirects(self.client.post(url), reverse("landing"))
         self.assertFalse(group.members.exists())
 
     def test_membership_changes_require_csrf(self):

@@ -1,19 +1,17 @@
 # Campus Hub wireframes
 
-These low-fidelity wireframes document the layouts and navigation of the submission build. Brackets indicate actions. Signed-in views share a navigation header with links to Campus events, Bulletin board, Lost & Found, Study groups, and My profile.
+These low-fidelity wireframes document the layouts and navigation of the submission build. Brackets indicate actions. Signed-in views share a navigation header with links to Campus events, Bulletin board, Lost & Found, Study groups, EasyBorrow, and My profile.
 
 ## Home and accounts
 
 ```text
 +-------------------------------------------------------------------+
-| Campus Hub  [Events] [Bulletin] [Lost & Found] [Study groups]      |
-|                                                   [Log in] [Sign up] |
+| Campus Hub [Events] [Bulletin] [Lost & Found] [Groups] [EasyBorrow] |
+|                                            [My profile] [Log out]  |
 +-------------------------------------------------------------------+
-| Find your place on campus                                         |
-| [Create an account] [Browse events] [Read announcements]          |
+| Welcome, Taylor.                                                  |
+| [Browse events] [Add an event] [Read announcements]                |
 |                                                                   |
-| Coming next                                                       |
-| Borrowing and lending                                             |
 +-------------------------------------------------------------------+
 
       [Sign up]                    [Log in]             [My profile]
@@ -23,7 +21,7 @@ These low-fidelity wireframes document the layouts and navigation of the submiss
       [Create account]             [Log in]             [Save changes]
 ```
 
-The signed-in home greets the student by first name or username and offers **Add an event**. **My profile** and **Log out** replace the guest account links.
+The signed-in home greets the student by first name or username and offers **Add an event**. The public welcome page shows the sample calendar and feature demos with **Log in** and **Sign up**.
 
 ## Campus events
 
@@ -74,4 +72,4 @@ Bulletin posting uses a title and message. The report form uses an item name, lo
       [Create group]
 ```
 
-Guests can browse study groups, bulletin posts and reports. Actions requiring an account direct the visitor to log in or are shown only when signed in.
+Students can browse study groups, bulletin posts and reports after signing in. Protected links redirect guests to the welcome preview.

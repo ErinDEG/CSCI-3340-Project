@@ -28,13 +28,13 @@ class EventTests(TestCase):
         )
         cls.other_student = get_user_model().objects.create_user(username="other_student")
 
-    def test_event_pages_redirect_to_login_and_return_after_sign_in(self):
+    def test_event_pages_redirect_to_preview_and_login_accepts_a_destination(self):
         login_url = reverse("login")
         for route in ("event_list", "add_event", "event_subscriptions"):
             with self.subTest(route=route):
                 event_url = reverse(route)
                 self.assertRedirects(
-                    self.client.get(event_url), f"{login_url}?next={event_url}"
+                    self.client.get(event_url), reverse("landing")
                 )
 
         add_url = reverse("add_event")

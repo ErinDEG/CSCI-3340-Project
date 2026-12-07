@@ -1,6 +1,6 @@
 # Campus Hub user guide
 
-Follow the [README setup](../README.md#run-locally) and start Django. Open <http://127.0.0.1:8000/>.
+Follow the [README setup](../README.md#run-locally) and start Django. Open <http://127.0.0.1:8000/>. The welcome page shows a sample calendar and feature demos. Sign in to browse live content or use any feature.
 
 ## Accounts
 
@@ -17,7 +17,7 @@ Follow the [README setup](../README.md#run-locally) and start Django. Open <http
 
 ## Bulletin board
 
-Open **Bulletin board** to browse the newest announcements. Sign in to post a title and message. You can edit an announcement you wrote. Guests can read the board.
+Open **Bulletin board** to browse the newest announcements or post a title and message. You can edit an announcement you wrote.
 
 ## Lost & Found
 
@@ -29,6 +29,14 @@ Open **Bulletin board** to browse the newest announcements. Sign in to post a ti
 ## Study groups
 
 Open **Study groups** to browse groups and member counts. Sign in to create a group for a course. You are automatically enrolled in a group you create. Use **Join** or **Leave** for membership changes.
+
+## EasyBorrow
+
+1. Open **EasyBorrow** to browse available items. Each listing shows the owner's username, campus meetup location, and asking price.
+2. Sign in and choose **Inquire about item** to send a private message to the owner. Both students can open **Inquiries** to see the message and the owner's reply. Arrange any payment in person.
+3. Choose **List an item** and select **Free**, **Set price**, or **Price per period**. For a price per period, choose day, week, month, or semester.
+4. Choose **Mark borrowed** from the item card or detail page after handing over the item. It disappears from the list of available items. Use the detail page or **My listings** to mark it available again when returned.
+5. Choose **Delete listing** and confirm to permanently remove your listing and its associated inquiries.
 
 ## Classroom demo with two accounts
 

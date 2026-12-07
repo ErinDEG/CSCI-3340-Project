@@ -7,13 +7,15 @@ Campus Hub gives students one place to discover campus activities, share announc
 | ID | Requirement | Verification |
 | --- | --- | --- |
 | F01 | A visitor can register with a unique username and matching valid passwords. Registration starts an authenticated session. Returning students can log in and log out. | `core` account test and account walkthrough |
-| F02 | A signed-in student can view their username and edit their own first and last names. Guests are directed to log in. | `core` account test |
+| F02 | A signed-in student can view their username and edit their own first and last names. Signed-out visitors are redirected to the welcome preview when they open an app page. | `core` account and welcome tests |
 | F03 | A signed-in student can browse events by month, filter by category, and open a map search for an event's location. | `events` calendar and creation tests |
 | F04 | A signed-in student can post an event with a name, location, start time and category. An event's author can edit it. The end time, when supplied, must be later than the start time. | `events` validation, creation and author tests |
 | F05 | A signed-in student can follow or unfollow Academic, Sports, Civil and Clubs, and view upcoming events in followed categories. | `events` subscription tests |
-| F06 | Guests can read announcements in newest-first order. Signed-in students can post announcements, and authors can edit their own. | `bulletin` access, posting, editing and pagination tests |
-| F07 | Guests can browse lost and found reports. Signed-in students can create a report, and its author can resolve it or delete it after confirmation. | `lost_found` list, create, resolve and delete tests |
-| F08 | Guests can browse study groups. Signed-in students can create, join and leave groups. Creating a group automatically adds its creator as a member. | `study_groups` creation, access and membership tests |
+| F06 | Signed-in students can read announcements in newest-first order and post announcements. Authors can edit their own. | `bulletin` access, posting, editing and pagination tests |
+| F07 | Signed-in students can browse and create lost and found reports. Report authors can resolve or delete their own reports. | `lost_found` list, create, resolve and delete tests |
+| F08 | Signed-in students can browse, create, join and leave study groups. Creating a group automatically adds its creator as a member. | `study_groups` creation, access and membership tests |
+| F09 | Signed-in students can browse available loan listings and post free, fixed-price, or periodic-price listings. Owners can change availability and delete their own listings. | `borrow_buddy` creation, pricing, ownership and availability tests |
+| F10 | Signed-in students can inquire about available items owned by others. Only the sender and owner can see the inquiry, and the owner can reply. Payments are arranged in person. | `borrow_buddy` inquiry privacy and reply tests |
 
 ## Non-functional requirements
 
@@ -30,11 +32,11 @@ Campus Hub gives students one place to discover campus activities, share announc
 
 | Role | Access in the current build |
 | --- | --- |
-| Guest | View home, bulletin, Lost & Found, and study groups. Register or log in. Campus events require login. |
+| Guest | View the welcome preview, register, or log in. |
 | Signed-in student | View the calendar, follow categories, create records, manage their own profile, and join or leave study groups. |
-| Record author | Edit their own events and announcements. Resolve or delete their own lost-and-found reports. Author access is determined per record. |
+| Record author | Edit their own events and announcements. Resolve or delete their own lost-and-found reports. Manage their own EasyBorrow listings and reply to inquiries about them. Author access is determined per record. |
 | Django staff or superuser | Access the Django admin according to Django staff and model permissions. The ordinary student flows use the same ownership rules for all accounts. |
 
 ## Deferred items
 
-BorrowBuddy, comments and reactions, study-group reminders, and the recommended personal task scheduler and emergency-contact shortcuts are outside the implemented scope. Full-text search and image uploads for Lost & Found are future enhancements. The application is set up for a local classroom demo.
+Comments and reactions, study-group reminders, and the recommended personal task scheduler and emergency-contact shortcuts are outside the implemented scope. Full-text search and image uploads for Lost & Found are future enhancements. The application is set up for a local classroom demo.

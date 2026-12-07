@@ -6,10 +6,10 @@ from .models import Report
 
 
 class ReportTests(TestCase):
-    def test_guests_can_browse_but_cannot_submit_reports(self):
+    def test_guests_are_sent_to_preview_for_browsing_and_posting(self):
         create_url = reverse("lost_found:create")
-        self.assertContains(self.client.get(reverse("lost_found:list")), "There are no reports yet.")
-        self.assertRedirects(self.client.post(create_url), f"{reverse('login')}?next={create_url}")
+        self.assertRedirects(self.client.get(reverse("lost_found:list")), reverse("landing"))
+        self.assertRedirects(self.client.post(create_url), reverse("landing"))
         self.assertFalse(Report.objects.exists())
 
     def test_valid_report_is_saved_under_signed_in_user_and_shown_on_list(self):
@@ -56,7 +56,7 @@ class ReportTests(TestCase):
         list_url = reverse("lost_found:list")
         resolve_url = reverse("lost_found:resolve", args=[report.pk])
         self.assertRedirects(
-            self.client.post(resolve_url), f"{reverse('login')}?next={resolve_url}"
+            self.client.post(resolve_url), reverse("landing")
         )
         self.client.force_login(other)
         self.assertNotContains(self.client.get(list_url), "Mark resolved")
@@ -89,7 +89,7 @@ class ReportTests(TestCase):
         list_url = reverse("lost_found:list")
         delete_url = reverse("lost_found:delete", args=[report.pk])
         self.assertRedirects(
-            self.client.post(delete_url), f"{reverse('login')}?next={delete_url}"
+            self.client.post(delete_url), reverse("landing")
         )
         self.client.force_login(other)
         self.assertNotContains(self.client.get(list_url), delete_url)

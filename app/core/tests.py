@@ -7,10 +7,12 @@ class AccountPrototypeTests(TestCase):
         home = reverse("home")
         profile = reverse("profile")
         login = reverse("login")
+        welcome = reverse("landing")
         password = "Campus-Account-Demo-498!"
 
-        self.assertContains(self.client.get(home), "Create an account")
-        self.assertRedirects(self.client.get(profile), f"{login}?next={profile}")
+        self.assertRedirects(self.client.get(home), welcome)
+        self.assertRedirects(self.client.get(profile), welcome)
+        self.assertContains(self.client.get(welcome), "Create an account")
 
         registration = self.client.post(
             reverse("register"),
@@ -30,8 +32,8 @@ class AccountPrototypeTests(TestCase):
         self.assertContains(saved_profile, "Your profile was saved.")
         self.assertContains(self.client.get(home), "Welcome, Taylor.")
 
-        self.assertRedirects(self.client.post(reverse("logout")), home)
-        self.assertRedirects(self.client.get(profile), f"{login}?next={profile}")
+        self.assertRedirects(self.client.post(reverse("logout")), welcome)
+        self.assertRedirects(self.client.get(profile), welcome)
 
         sign_in = self.client.post(
             login,

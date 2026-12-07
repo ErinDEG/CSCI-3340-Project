@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block title %}Inquire about an item | EasyBorrow{% endblock %}
+
+{% block content %}
+<section class="account-panel feature-form-panel">
+    <h1>Inquire about {{ listing.item_name }}</h1>
+    <p>Send the owner a private message to ask about the item or arrange a campus meetup.</p>
+    <form class="account-form" method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <footer class="feature-actions">
+            <button class="pill pill--primary" type="submit">Send inquiry</button>
+            <a class="pill pill--secondary" href="{% url 'borrow_buddy:detail' listing.pk %}">Cancel</a>
+        </footer>
+    </form>
+</section>
+{% endblock %}

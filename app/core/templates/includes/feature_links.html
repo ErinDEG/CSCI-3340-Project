@@ -2,7 +2,9 @@
 {% url 'bulletin:board' as bulletin_url %}
 {% url 'lost_found:list' as lost_found_url %}
 {% url 'study_groups:list' as groups_url %}
+{% url 'borrow_buddy:list' as borrow_url %}
 <a href="{{ events_url }}"{% if highlight_current and events_url in request.path %} aria-current="{% if request.path == events_url %}page{% else %}true{% endif %}"{% endif %}>Campus events</a>
 <a href="{{ bulletin_url }}"{% if highlight_current and request.resolver_match.namespace == 'bulletin' %} aria-current="{% if request.path == bulletin_url %}page{% else %}true{% endif %}"{% endif %}>Bulletin board</a>
 <a href="{{ lost_found_url }}"{% if highlight_current and request.resolver_match.namespace == 'lost_found' %} aria-current="{% if request.path == lost_found_url %}page{% else %}true{% endif %}"{% endif %}>Lost &amp; Found</a>
 <a href="{{ groups_url }}"{% if highlight_current and request.resolver_match.namespace == 'study_groups' %} aria-current="{% if request.path == groups_url %}page{% else %}true{% endif %}"{% endif %}>Study groups</a>
+<a href="{{ borrow_url }}"{% if highlight_current and request.resolver_match.namespace == 'borrow_buddy' %} aria-current="{% if request.path == borrow_url %}page{% else %}true{% endif %}"{% endif %}>EasyBorrow</a>

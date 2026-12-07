@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block title %}Reply to inquiry | EasyBorrow{% endblock %}
+
+{% block content %}
+<section class="account-panel feature-form-panel">
+    <h1>Reply about {{ inquiry.listing.item_name }}</h1>
+    <p><strong>From</strong> {{ inquiry.sender.username }}</p>
+    <p class="post-body">{{ inquiry.message }}</p>
+    <form class="account-form" method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <footer class="feature-actions">
+            <button class="pill pill--primary" type="submit">Send reply</button>
+            <a class="pill pill--secondary" href="{% url 'borrow_buddy:inquiries' %}">Cancel</a>
+        </footer>
+    </form>
+</section>
+{% endblock %}

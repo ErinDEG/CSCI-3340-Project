@@ -2,26 +2,32 @@
 {% load static %}
 
 {% block title %}Campus Hub · Find your place on campus{% endblock %}
-{% block description %}<meta name="description" content="See campus events, browse announcements and lost and found reports, and find study groups with Campus Hub.">{% endblock %}
+{% block description %}<meta name="description" content="Explore sample events, announcements, lost and found reports, and study groups on Campus Hub.">{% endblock %}
 {% block page_styles %}<link rel="stylesheet" href="{% static 'css/landing.css' %}?v=campus-hub-light">{% endblock %}
 {% block main_class %}{% endblock %}
 
 {% block utility %}
+{% if user.is_authenticated %}
 <div class="utility">
     <div class="page-container">
         Looking for a study group? <a href="{% url 'study_groups:list' %}">Browse groups by course.</a>
     </div>
 </div>
+{% endif %}
 {% endblock %}
 
 {% block content %}
 <section class="page-container hero" aria-labelledby="hero-title">
     <div class="hero-copy">
         <h1 id="hero-title">Find your place on campus.</h1>
-        <p>See what’s happening, find a study group, and share what matters with other students.</p>
+        <p>Try the sample calendar{% if not user.is_authenticated %}, then sign in to use Campus Hub{% endif %}.</p>
         <div class="hero-actions">
             {% include "landing/primary_action.html" %}
-            <a class="pill pill--secondary" href="{% url 'bulletin:board' %}">Browse the bulletin board</a>
+            {% if user.is_authenticated %}
+                <a class="pill pill--secondary" href="{% url 'bulletin:board' %}">Browse the bulletin board</a>
+            {% else %}
+                <a class="pill pill--secondary" href="{% url 'login' %}">Log in</a>
+            {% endif %}
         </div>
     </div>
     {% include "landing/calendar.html" %}
@@ -32,7 +38,9 @@
         <div class="feature-copy">
             <h2 id="events-feature">Know what’s happening.</h2>
             <p>Browse campus events by month and category. Open a map to the venue, or follow the categories you care about to see upcoming events in one place.</p>
-            <a class="feature-link" href="{% url 'event_list' %}">Explore campus events <span aria-hidden="true">→</span></a>
+            {% if user.is_authenticated %}
+                <a class="feature-link" href="{% url 'event_list' %}">Explore campus events <span aria-hidden="true">→</span></a>
+            {% endif %}
         </div>
         <figure class="product-figure">
             <figcaption class="product-heading">
@@ -57,8 +65,10 @@
     <section class="feature-row feature-row--reverse" aria-labelledby="bulletin-feature">
         <div class="feature-copy">
             <h2 id="bulletin-feature">Get the word out.</h2>
-            <p>Catch up on campus announcements on the public bulletin board. Sign in to post an announcement of your own.</p>
-            <a class="feature-link" href="{% url 'bulletin:board' %}">Open the bulletin board <span aria-hidden="true">→</span></a>
+            <p>Catch up on campus announcements or post one of your own.</p>
+            {% if user.is_authenticated %}
+                <a class="feature-link" href="{% url 'bulletin:board' %}">Open the bulletin board <span aria-hidden="true">→</span></a>
+            {% endif %}
         </div>
         <figure class="product-figure">
             <figcaption class="product-heading"><span>Bulletin board</span><small>Sample content</small></figcaption>
@@ -79,7 +89,9 @@
         <div class="feature-copy">
             <h2 id="lost-feature">Get lost items back where they belong.</h2>
             <p>Browse lost and found reports or share an item’s description and location. You can mark your own report resolved when the item is returned.</p>
-            <a class="feature-link" href="{% url 'lost_found:list' %}">Browse Lost &amp; Found <span aria-hidden="true">→</span></a>
+            {% if user.is_authenticated %}
+                <a class="feature-link" href="{% url 'lost_found:list' %}">Browse Lost &amp; Found <span aria-hidden="true">→</span></a>
+            {% endif %}
         </div>
         <figure class="product-figure">
             <figcaption class="product-heading"><span>Lost &amp; Found</span><small>Sample content</small></figcaption>
@@ -104,7 +116,9 @@
         <div class="feature-copy">
             <h2 id="groups-feature">Find someone to study with.</h2>
             <p>Browse groups by course and see how many students have joined. Sign in to join a group, leave one, or create your own.</p>
-            <a class="feature-link" href="{% url 'study_groups:list' %}">Browse study groups <span aria-hidden="true">→</span></a>
+            {% if user.is_authenticated %}
+                <a class="feature-link" href="{% url 'study_groups:list' %}">Browse study groups <span aria-hidden="true">→</span></a>
+            {% endif %}
         </div>
         <figure class="product-figure">
             <figcaption class="product-heading"><span>Study groups</span><small>Sample content</small></figcaption>
@@ -131,11 +145,11 @@
     <dl class="question-grid">
         <div>
             <dt>How do I use Campus Hub?</dt>
-            <dd>Open it in a web browser and use the navigation to find what you need.</dd>
+            <dd>Sign in or create an account, then use the navigation to find what you need.</dd>
         </div>
         <div>
             <dt>Do I need an account?</dt>
-            <dd>You can browse announcements, lost and found reports, and study groups as a guest. Sign in to use the calendar, post, or join a study group.</dd>
+            <dd>Guests can explore the sample previews. Sign in to see the campus calendar, listings, reports, announcements, and study groups.</dd>
         </div>
         <div>
             <dt>How do event subscriptions work?</dt>

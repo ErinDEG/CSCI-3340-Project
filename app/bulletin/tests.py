@@ -11,16 +11,16 @@ class BulletinBoardTests(TestCase):
         cls.student = get_user_model().objects.create_user(username="student")
         cls.other_student = get_user_model().objects.create_user(username="another_student")
 
-    def test_guests_can_browse_but_are_sent_to_login_to_post(self):
+    def test_guests_are_sent_to_preview_for_browsing_and_posting(self):
         Announcement.objects.create(
             title="Library hours", body="Open until eight.", author=self.student
         )
-        board = self.client.get(reverse("bulletin:board"))
-        self.assertContains(board, "Library hours")
-        self.assertContains(board, "Log in to post")
+        board = self.client.get(reverse("bulletin:board"), follow=True)
+        self.assertRedirects(board, reverse("landing"))
+        self.assertNotContains(board, "Library hours")
         post_url = reverse("bulletin:post")
         self.assertRedirects(
-            self.client.get(post_url), f"{reverse('login')}?next={post_url}"
+            self.client.get(post_url), reverse("landing")
         )
         self.assertEqual(self.client.post(post_url, {"title": "Guest post"}).status_code, 302)
         self.assertEqual(Announcement.objects.count(), 1)
@@ -69,6 +69,7 @@ class BulletinBoardTests(TestCase):
         self.assertFalse(Announcement.objects.exists())
 
     def test_board_paginates_newest_first(self):
+        self.client.force_login(self.student)
         for index in range(11):
             Announcement.objects.create(title=f"Notice {index:02}", body="Details", author=self.student)
         board_url = reverse("bulletin:board")

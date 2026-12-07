@@ -222,6 +222,10 @@
     gap: 5px;
 }
 
+.account-form[data-listing-pricing] > [hidden] {
+    display: none;
+}
+
 .account-form :is(input:not([type="hidden"]), select, textarea) {
     order: 1;
     width: 100%;

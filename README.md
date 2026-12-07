@@ -9,8 +9,9 @@ Campus Hub is a Django web app where students can share campus events and announ
 | Bulletin board | Browse announcements, post one after signing in, and edit your own posts. |
 | Lost & Found | Browse and create reports. Resolve or delete a report you authored. |
 | Study groups | Browse by course, create a group, and join or leave groups. |
+| EasyBorrow | Browse available items, send a private inquiry, and post free, fixed-price, or periodic-price listings. Owners can reply to inquiries, change availability, or delete listings. |
 
-Item lending (BorrowBuddy) is planned. The current build does not offer transactions, bulletin comments or reactions, or study-group reminders.
+EasyBorrow loans and payments are arranged in person. Bulletin comments, reactions, and study-group reminders are future enhancements.
 
 ## Run locally
 
@@ -29,7 +30,7 @@ python app/manage.py migrate
 python app/manage.py runserver
 ```
 
-Open <http://127.0.0.1:8000/>. The default campus time zone is `America/Chicago`. Set `CAMPUS_TIME_ZONE` to change it for your local environment.
+Open <http://127.0.0.1:8000/>. Signed-out visitors see the sample calendar and feature demos on the welcome page. Sign in or register to access the app. The default campus time zone is `America/Chicago`. Set `CAMPUS_TIME_ZONE` to change it for your local environment.
 
 ## Verify the build
 
@@ -38,10 +39,10 @@ From the repository root:
 ```sh
 python app/manage.py check
 python app/manage.py makemigrations --check --dry-run
-python app/manage.py test core events bulletin lost_found study_groups
+python app/manage.py test core events bulletin lost_found study_groups borrow_buddy
 ```
 
-For a short demonstration, sign in and create a test report in **Lost & Found**. Find the report in the list, mark it resolved, then choose **Delete** and confirm. Open the shared views in a signed-out window to show what guests can browse. See the [user guide](docs/user-guide.md) for a walkthrough of all features.
+For a short demonstration, sign in and create a test report in **Lost & Found**. Find the report in the list, mark it resolved, then choose **Delete** and confirm. Try opening a feature link in a signed-out window to see the welcome preview instead. See the [user guide](docs/user-guide.md) for a walkthrough of all features.
 
 ## Project documentation
 

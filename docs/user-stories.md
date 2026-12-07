@@ -6,9 +6,8 @@ As a student, I want to see what I can do on Campus Hub so I know where to start
 
 **Acceptance criteria**
 
-* As a guest, I can sign up, log in, or choose to browse events.
+* As a guest, I can try the sample calendar, browse feature demos, sign up, or log in.
 * When I am logged in, the home page greets me by my first name or username. I can open my profile, browse events, or add an event.
-* The home page shows which features are coming next.
 
 ## Story 2. Create an account
 
@@ -27,7 +26,7 @@ As a returning student, I want to log in so I can view my profile and campus eve
 **Acceptance criteria**
 
 * My username and password take me to the home page when they are correct.
-* If the profile, event list, or event form sends me to log in, I return to that page after logging in.
+* If I open a feature link while signed out, I land on the welcome preview and can log in from there.
 * If my username or password is wrong, I see an error and stay logged out.
 
 ## Story 4. Edit my profile
@@ -38,7 +37,7 @@ As a student, I want to update my name so Campus Hub can greet me by my first na
 
 * My profile shows my username and lets me change my first and last names.
 * I see a message when my changes are saved. My name is still there the next time I log in.
-* I am asked to log in if I open my profile as a guest.
+* If I open my profile as a guest, I land on the welcome preview.
 
 ## Story 5. Log out
 
@@ -46,8 +45,8 @@ As a student on a shared computer, I want to log out so the next person cannot o
 
 **Acceptance criteria**
 
-* When I log out, I return to the guest home page.
-* If I open my profile or an event page, I am asked to log in again.
+* When I log out, I return to the welcome preview.
+* If I open my profile or a feature page, I am redirected to the preview again.
 
 ## Story 6. Browse and post calendar events
 
@@ -76,7 +75,7 @@ As a member of the campus community, I want one place to read and share announce
 
 **Acceptance criteria**
 
-* Guests and signed-in students can browse announcements with the newest first.
+* Signed-in students can browse announcements with the newest first.
 * I can post a title and message after I sign in.
 * I can edit my own announcements. Other students cannot edit them.
 
@@ -86,9 +85,9 @@ As a student, I want to share a report so others can learn where an item went mi
 
 **Acceptance criteria**
 
-* Guests and signed-in students can browse the reports.
+* Signed-in students can browse the reports.
 * After signing in, I can submit an item name, a lost/found type, a location and a description.
-* My report appears in the public list. If I authored it, I can mark it resolved or delete it after confirmation.
+* My report appears in the list. If I authored it, I can mark it resolved or delete it after confirmation.
 * A different account cannot resolve or delete my report.
 
 ## Story 10. Join a study group
@@ -97,6 +96,6 @@ As a student, I want to find study partners for a course so I can join a group o
 
 **Acceptance criteria**
 
-* Guests and signed-in students can browse group names, courses and member counts.
+* Signed-in students can browse group names, courses and member counts.
 * After signing in, I can create a group with a name and course. The app adds me as its first member.
 * I can join or leave a group without affecting other members.

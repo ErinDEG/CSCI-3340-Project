@@ -1,0 +1,11 @@
+<p class="category-label">
+    {% if listing.pricing == "free" %}
+        Free
+    {% else %}
+        ${{ listing.price|floatformat:2 }}{% if listing.pricing == "periodic" %} per {{ listing.get_period_display|lower }}{% endif %}
+    {% endif %}
+    · {% if listing.is_available %}Available{% else %}Borrowed{% endif %}
+</p>
+<p class="post-body">{{ listing.description }}</p>
+<p><strong>Campus meetup</strong> {{ listing.meeting_location }}</p>
+<p><strong>Listed by</strong> {{ listing.owner.username }}</p>

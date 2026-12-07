@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %}{{ listing.item_name }} | EasyBorrow{% endblock %}
+
+{% block content %}
+<section class="feature-page" aria-labelledby="listing-title">
+    <p><a href="{% url 'borrow_buddy:list' %}">Back to EasyBorrow</a></p>
+    <article class="feature-card">
+        <h1 id="listing-title">{{ listing.item_name }}</h1>
+        {% include "borrow_buddy/listing_info.html" %}
+        {% include "borrow_buddy/listing_actions.html" %}
+    </article>
+</section>
+{% endblock %}
