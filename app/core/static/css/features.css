@@ -279,6 +279,22 @@
     color: var(--on-blue);
 }
 
+/* For the lost_found delete posting feature */
+.report-delete-dialog {
+    box-sizing: border-box;
+    width: min(26rem, calc(100% - 2rem));
+    margin: auto;
+    padding: 1.5rem;
+    border: 0;
+    border-radius: 0.75rem;
+    background: Canvas;
+    color: CanvasText;
+}
+
+.report-delete-dialog::backdrop {
+    background: rgb(0 0 0 / 50%);
+}
+
 @media (max-width: 660px) {
     .app-main .calendar-month { font-size: 1.1875rem; }
 
