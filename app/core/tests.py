@@ -144,7 +144,7 @@ class HomepageDashboardTests(TestCase):
             self.assertEqual(list(joined.context["upcoming_rsvps"]), [ongoing, event])
             self.assertEqual(list(joined.context["joined_groups"]), [group])
             self.assertContains(joined, "Cancel RSVP for Campus tour")
-            self.assertContains(joined, f'{reverse("study_groups:list")}#group-{group.pk}')
+            self.assertContains(joined, reverse("study_groups:room", args=[group.pk]))
             self.assertNotContains(joined, other_group.name)
 
             self.client.post(reverse("study_groups:leave", args=[group.pk]))

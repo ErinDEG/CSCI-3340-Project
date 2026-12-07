@@ -33,7 +33,10 @@ Open **Bulletin board** to browse the newest announcements. Search by title or m
 
 ## Study groups
 
-Open **Study groups** to browse groups and member counts. Sign in to create a group for a course. You are automatically enrolled in a group you create. Use **Join** or **Leave** for membership changes.
+1. Open **Study groups** to browse by course. Sign in to join a group or create one with an optional public description. You automatically join a group you create.
+2. Choose **Open group** from the directory, or select a joined group under **Your plans**. The discussion and member list are visible to group members and the organizer. Members can post messages and delete their own posts.
+3. As the organizer, use **Edit group details** to change the name, course, or description. You can delete any message in your group and remove a member. Use **Allow rejoin** to let a removed student join again.
+4. Leaving a group ends access to its discussion for regular members. Organizers retain moderation access and can rejoin to post messages.
 
 ## Classroom demo with two accounts
 

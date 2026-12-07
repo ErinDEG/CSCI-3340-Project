@@ -203,6 +203,44 @@
 
 .listing-filter > a { align-self: center; }
 
+.study-room {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 20px;
+}
+
+.study-room .account-form { margin-top: 16px; }
+
+.group-discussion,
+.group-members {
+    display: grid;
+    gap: 12px;
+}
+
+.group-discussion { margin-top: 16px; }
+
+.group-member-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.group-member-list li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 12px;
+    padding-block: 8px;
+}
+
+.group-member-list li + li { border-top: 1px solid var(--line); }
+
+@media (max-width: 760px) {
+    .study-room { grid-template-columns: minmax(0, 1fr); }
+}
+
 .page-links {
     margin-top: 18px;
     color: var(--muted);
@@ -219,7 +257,7 @@
 
 .home-intro--dashboard { padding-bottom: 18px; }
 
-.home-section-heading {
+.section-heading {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;

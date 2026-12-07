@@ -1,15 +1,19 @@
 {% extends "base.html" %}
 
-{% block title %}Create a study group | Campus Hub{% endblock %}
+{% block title %}{% if group %}Edit study group{% else %}Create a study group{% endif %} | Campus Hub{% endblock %}
 
 {% block content %}
 <section class="account-panel feature-form-panel" aria-labelledby="group-form-title">
-    <a class="back-link" href="{% url 'study_groups:list' %}">← Back to study groups</a>
-    <h1 id="group-form-title">Create a study group</h1>
+    {% if group %}
+        <a class="back-link" href="{% url 'study_groups:room' group.pk %}">← Back to group</a>
+    {% else %}
+        <a class="back-link" href="{% url 'study_groups:list' %}">← Back to study groups</a>
+    {% endif %}
+    <h1 id="group-form-title">{% if group %}Edit study group{% else %}Create a study group{% endif %}</h1>
     <form class="account-form" method="post">
         {% csrf_token %}
         {{ form.as_div }}
-        <button class="pill pill--primary" type="submit">Create group</button>
+        <button class="pill pill--primary" type="submit">{% if group %}Save changes{% else %}Create group{% endif %}</button>
     </form>
 </section>
 {% endblock %}

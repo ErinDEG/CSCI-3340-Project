@@ -8,7 +8,7 @@ Campus Hub is a Django web app where students can share campus events and announ
 | Campus events | Browse a monthly calendar and agenda, search by keyword, filter by category, RSVP and see your upcoming and past RSVPs, open a venue map, post or edit your own event, and follow categories. |
 | Bulletin board | Search announcements or browse by category. Sign in to post, edit, or delete your own announcements. |
 | Lost & Found | Browse and create reports. Resolve or delete a report you authored. |
-| Study groups | Browse by course, create a group, and join or leave groups. |
+| Study groups | Browse by course, join a group, and message its members. Organizers can edit group details, manage membership, and moderate the discussion. |
 
 Item lending (BorrowBuddy) is planned. The current build does not offer transactions, bulletin comments or reactions, or study-group reminders.
 
