@@ -12,7 +12,7 @@ Campus Hub gives students one place to discover campus activities, share announc
 | F04 | A signed-in student can post an event with a name, location, start time and category. An event's author can edit it. The end time, when supplied, must be later than the start time. | `events` validation, creation and author tests |
 | F05 | A signed-in student can follow or unfollow Academic, Sports, Civil and Clubs, and view upcoming events in followed categories. | `events` subscription tests |
 | F06 | Signed-in students can read announcements in newest-first order and post announcements. Authors can edit their own. | `bulletin` access, posting, editing and pagination tests |
-| F07 | Signed-in students can browse and create lost and found reports. Report authors can resolve or delete their own reports. | `lost_found` list, create, resolve and delete tests |
+| F07 | Signed-in students can search and filter reports, attach a photo, see possible matches for a Lost report, and claim Found items in a private conversation with the finder. Authors can edit, resolve, reopen, and delete their own reports. | `lost_found` report and claim workflow tests |
 | F08 | Signed-in students can browse, create, join and leave study groups. The creator sets a meetup location and start and end times, and the listing displays the duration. Creating a group automatically adds its creator as a member. Only current members can see the username roster. Only the creator can edit the meetup or delete the group. | `study_groups` scheduling, creation, access, membership, and deletion tests |
 | F09 | Signed-in students can filter and sort available free loans, paid rentals, and marketplace sales. Loans and rentals can specify a duration, and a sale has a fixed asking price. Owners can change availability and delete their own listings. | `borrow_buddy` creation, pricing, duration, filtering, and ownership tests |
 | F10 | Signed-in students can inquire about available items owned by others. Only the sender and owner can open the conversation and exchange messages. Payments are arranged in person. | `borrow_buddy` conversation privacy and messaging tests |
@@ -39,4 +39,4 @@ Campus Hub gives students one place to discover campus activities, share announc
 
 ## Deferred items
 
-Comments and reactions, study-group reminders, and the recommended personal task scheduler and emergency-contact shortcuts are outside the implemented scope. Full-text search and image uploads for Lost & Found are future enhancements. The application is set up for a local classroom demo.
+Comments and reactions, study-group reminders, and the recommended personal task scheduler and emergency-contact shortcuts are outside the implemented scope. The application is set up for a local classroom demo.

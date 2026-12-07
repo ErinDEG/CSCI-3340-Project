@@ -1,15 +1,12 @@
-from io import BytesIO
-from uuid import uuid4
-
-from PIL import Image, ImageOps
-from django.core.files.base import ContentFile
 from django import forms
 from django.db.models.functions import Lower
+
+from core.photo_forms import PhotoUploadMixin
 
 from .models import InquiryMessage, Listing
 
 
-class ListingForm(forms.ModelForm):
+class ListingForm(PhotoUploadMixin, forms.ModelForm):
     pricing = forms.ChoiceField(
         required=False,
         choices=[
@@ -37,24 +34,6 @@ class ListingForm(forms.ModelForm):
             "listing_type": "Borrowing is free. Renting and selling require a price.",
             "duration": "Leave the duration and unit blank if you’re flexible.",
         }
-
-    def clean_photo(self):
-        upload = self.cleaned_data.get("photo")
-        if not upload:
-            return upload
-        if upload.size > 8 * 1024 * 1024:
-            raise forms.ValidationError("Choose a photo under 8 MB.")
-        try:
-            with Image.open(upload) as image:
-                if image.width * image.height > 25000000:
-                    raise forms.ValidationError("Choose a photo under 25 megapixels.")
-                image.thumbnail((1400, 1400))
-                photo = ImageOps.exif_transpose(image).convert("RGB")
-                buffer = BytesIO()
-                photo.save(buffer, "JPEG", quality=85)
-        except (OSError, ValueError) as exc:
-            raise forms.ValidationError("This photo could not be read.") from exc
-        return ContentFile(buffer.getvalue(), name=f"{uuid4().hex}.jpg")
 
     def clean(self):
         data = super().clean()

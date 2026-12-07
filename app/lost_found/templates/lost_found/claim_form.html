@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block title %}Claim {{ report.item_name }} | Campus Hub{% endblock %}
+
+{% block content %}
+<section class="account-panel feature-form-panel" aria-labelledby="claim-title">
+    <a class="back-link" href="{% url 'lost_found:list' %}">← Back to Lost &amp; Found</a>
+    <h1 id="claim-title">Claim {{ report.item_name }}</h1>
+    {% if form %}
+        <p>Describe a detail that helps the finder identify your item. Only you and the finder can read your message.</p>
+        <form class="account-form" method="post">
+            {% csrf_token %}
+            {{ form.as_div }}
+            <button class="pill pill--primary" type="submit">Send claim</button>
+        </form>
+    {% else %}
+        <p>This report is resolved.</p>
+    {% endif %}
+</section>
+{% endblock %}

@@ -7,7 +7,7 @@
     <h1 id="delete-report-title">Delete report</h1>
     <form class="account-form" method="post">
         {% csrf_token %}
-        <p>Permanently delete your report for <strong>{{ report.item_name }}</strong>?</p>
+        <p>Permanently delete your report for <strong>{{ report.item_name }}</strong> and its item claims?</p>
         <footer class="feature-actions">
             <button class="pill pill--danger" type="submit">Delete report</button>
             <a class="pill pill--secondary" href="{% url 'lost_found:list' %}">Cancel</a>

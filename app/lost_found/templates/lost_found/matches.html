@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block title %}Possible matches | Campus Hub{% endblock %}
+
+{% block content %}
+<section class="feature-page" aria-labelledby="matches-title">
+    <a class="back-link" href="{% url 'lost_found:list' %}">← Back to Lost &amp; Found</a>
+    <h1 id="matches-title">Possible matches for {{ report.item_name }}</h1>
+    <div class="record-list">
+        {% for match in matches %}
+            <article class="feature-card">
+                <h2>{{ match.item_name }}</h2>
+                {% include "lost_found/report_info.html" with report=match %}
+                <a class="pill pill--secondary" href="{% url 'lost_found:start_claim' match.pk %}">Claim item</a>
+            </article>
+        {% empty %}
+            <p class="empty-state">No open Found reports match this item name or location yet.</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

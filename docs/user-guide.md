@@ -30,10 +30,11 @@ Open **Bulletin board** to browse the newest announcements. Search by title or m
 
 ## Lost & Found
 
-1. Open **Lost & Found**. Sign in and create a report with its type, item name, location and description.
-2. Return to the list and find the report you just created.
-3. Mark your report resolved when the item is returned or the issue is closed. The report remains listed with its new status.
-4. To remove your own test report, use **Delete**, then confirm on the next page.
+1. Open **Lost & Found** and search by item name or description. Filter by report type, status, or campus location. The list starts with open reports.
+2. Choose **Report an item** and enter its type, name, location, and description. You can add a photo. A Lost report opens **Possible matches**, which shows open Found reports with a similar name or the same location.
+3. Use **Claim item** on a Found report and describe a distinguishing detail. The claimant and the finder can open **Item claims** to reply and arrange pickup.
+4. Choose **Edit report** to correct details or replace the photo. After an item is returned, choose **Mark resolved**. Switch to the Resolved filter to find and reopen the report. Resolved claims remain readable and reopen for replies when the report reopens.
+5. Choose **Delete report** and confirm to remove your report and its claims.
 
 ## Study groups
 
