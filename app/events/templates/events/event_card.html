@@ -16,8 +16,10 @@
         </p>
     {% endif %}
     <p>{{ event.location }} · <a href="{{ event.map_url }}" aria-label="View {{ event.location }} on Google Maps">View map</a></p>
-    {% if event.desc %}<p class="post-body">{{ event.desc }}</p>{% endif %}
-    {% if event.submitted_by %}<p class="feature-meta">Posted by {{ event.submitted_by.username }}</p>{% endif %}
+    {% if not compact %}
+        {% if event.desc %}<p class="post-body">{{ event.desc }}</p>{% endif %}
+        {% if event.submitted_by %}<p class="feature-meta">Posted by {{ event.submitted_by.username }}</p>{% endif %}
+    {% endif %}
     {% if event.starts_at %}
         <p class="feature-meta">{{ event.rsvp_count }} going{% if event.is_going %} · You’re going{% endif %}</p>
     {% endif %}

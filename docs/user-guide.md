@@ -8,6 +8,10 @@ Follow the [README setup](../README.md#run-locally) and start Django. Open <http
 2. Open **My profile** to update your first and last names. Your username stays the same.
 3. Use **Log out** when you finish. You can log back in with your username and password.
 
+## Signed-in homepage
+
+The homepage shows up to three events starting today or within the next six days, along with the latest three announcements. RSVP directly from an event card. **Your plans** shows your next five RSVPs and the study groups you’ve joined.
+
 ## Campus events
 
 1. Sign in and select **Campus events**. Use the previous and next month controls to change months. Search by name, venue, or description and use the category filter to narrow the calendar and agenda.

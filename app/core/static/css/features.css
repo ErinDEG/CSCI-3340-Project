@@ -217,6 +217,28 @@
     margin-top: 20px;
 }
 
+.home-intro--dashboard { padding-bottom: 18px; }
+
+.home-section-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px 20px;
+}
+
+.home-plan-list {
+    list-style: none;
+    padding: 0;
+    margin: 12px 0 0;
+}
+
+.home-plan-list li { padding-block: 8px; }
+
+.home-plan-list li + li { border-top: 1px solid var(--line); }
+
+.home-plan-list .feature-meta { display: block; }
+
 .upcoming {
     max-width: 42rem;
     padding-top: 24px;

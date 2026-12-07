@@ -5,8 +5,7 @@ from datetime import date, datetime, time, timedelta
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
-from django.db.models import Count, Exists, OuterRef, Q
-from django.db.models.functions import Coalesce
+from django.db.models import Q
 from django.http import Http404, HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -15,14 +14,7 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
 from .forms import EventForm
-from .models import Event, EventRSVP, EventSubscription
-
-
-def events_with_rsvps(user):
-    return Event.objects.select_related("submitted_by").annotate(
-        rsvp_count=Count("rsvps"),
-        is_going=Exists(EventRSVP.objects.filter(event=OuterRef("pk"), user=user)),
-    )
+from .models import Event, EventRSVP, EventSubscription, events_with_rsvps
 
 
 @login_required
@@ -141,9 +133,7 @@ def subscriptions(request):
 def my_rsvps(request):
     past = request.GET.get("past") == "1"
     now = timezone.now()
-    events = events_with_rsvps(request.user).filter(is_going=True).alias(
-        rsvp_deadline=Coalesce("ends_at", "starts_at")
-    )
+    events = events_with_rsvps(request.user).filter(is_going=True)
     if past:
         events = events.filter(rsvp_deadline__lt=now).order_by("-starts_at", "-pk")
     else:

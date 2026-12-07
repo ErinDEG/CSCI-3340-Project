@@ -2,6 +2,7 @@ from urllib.parse import urlencode
 
 from django.conf import settings
 from django.db import models
+from django.db.models.functions import Coalesce
 from django.utils import timezone
 
 
@@ -68,3 +69,16 @@ class EventSubscription(models.Model):
                 fields=["user", "category"], name="unique_event_subscription"
             )
         ]
+
+
+def events_with_rsvps(user):
+    return (
+        Event.objects.select_related("submitted_by")
+        .annotate(
+            rsvp_count=models.Count("rsvps"),
+            is_going=models.Exists(
+                EventRSVP.objects.filter(event=models.OuterRef("pk"), user=user)
+            ),
+        )
+        .alias(rsvp_deadline=Coalesce("ends_at", "starts_at"))
+    )

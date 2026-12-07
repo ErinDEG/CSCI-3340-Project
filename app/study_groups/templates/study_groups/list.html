@@ -18,7 +18,7 @@
     </header>
     <div class="record-list">
         {% for group in groups %}
-            <article class="feature-card">
+            <article class="feature-card" id="group-{{ group.pk }}" tabindex="-1">
                 <p class="category-label">{{ group.course }}</p>
                 <h2>{{ group.name }}</h2>
                 <p class="feature-meta">{{ group.member_count }} member{{ group.member_count|pluralize }}</p>
