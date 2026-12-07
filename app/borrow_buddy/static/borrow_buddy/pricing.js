@@ -1,20 +1,26 @@
 const listingForm = document.querySelector("[data-listing-pricing]");
+const listingType = listingForm.elements.namedItem("listing_type");
 const pricing = listingForm.elements.namedItem("pricing");
-const price = listingForm.elements.namedItem("price");
-const period = listingForm.elements.namedItem("period");
-const priceField = listingForm.querySelector('[data-pricing-field="price"]');
-const periodField = listingForm.querySelector('[data-pricing-field="period"]');
 
-function updatePricingFields() {
-    const needsPrice = pricing.value === "fixed" || pricing.value === "periodic";
-    const needsPeriod = pricing.value === "periodic";
-
-    priceField.hidden = price.disabled = !needsPrice;
-    price.required = needsPrice;
-    periodField.hidden = period.disabled = !needsPeriod;
-    period.required = needsPeriod;
+function setField(name, visible, required = false) {
+    const control = listingForm.elements.namedItem(name);
+    listingForm.querySelector(`[data-pricing-field="${name}"]`).hidden = !visible;
+    control.disabled = !visible;
+    control.required = visible && required;
 }
 
+function updatePricingFields() {
+    const renting = listingType.value === "rent";
+    const selling = listingType.value === "sell";
+    const canSetDuration = listingType.value === "borrow" || renting;
+    setField("pricing", renting, true);
+    setField("price", selling || (renting && Boolean(pricing.value)), true);
+    setField("period", renting && pricing.value === "periodic", true);
+    setField("duration", canSetDuration);
+    setField("duration_unit", canSetDuration);
+}
+
+listingType.addEventListener("change", updatePricingFields);
 pricing.addEventListener("change", updatePricingFields);
 window.addEventListener("pageshow", updatePricingFields);
 updatePricingFields();

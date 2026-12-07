@@ -1,43 +1,99 @@
 from django import forms
+from django.db.models.functions import Lower
 
-from .models import Inquiry, Listing
+from .models import InquiryMessage, Listing
 
 
 class ListingForm(forms.ModelForm):
+    pricing = forms.ChoiceField(
+        required=False,
+        choices=[
+            ("", "Choose rental pricing"),
+            (Listing.Pricing.FIXED.value, Listing.Pricing.FIXED.label),
+            (Listing.Pricing.PERIODIC.value, Listing.Pricing.PERIODIC.label),
+        ],
+        label="Rental pricing",
+    )
+
     class Meta:
         model = Listing
-        fields = ["item_name", "description", "meeting_location", "pricing", "price", "period"]
-        labels = {"meeting_location": "Campus meetup location", "pricing": "Pricing", "price": "Price (USD)"}
+        fields = [
+            "item_name", "category", "description", "meeting_location", "listing_type",
+            "pricing", "price", "period", "duration", "duration_unit",
+        ]
+        labels = {
+            "meeting_location": "Campus meetup location", "price": "Price (USD)",
+            "duration": "Duration (optional)", "duration_unit": "Duration unit",
+            "period": "Price period",
+        }
         help_texts = {
             "meeting_location": "Enter a public campus location where you can meet.",
-            "price": "Leave blank for a free listing. Enter an amount for either paid option.",
-            "period": "Choose a period only for a price per period.",
+            "listing_type": "Borrowing is free. Renting and selling require a price.",
+            "duration": "Leave the duration and unit blank if you’re flexible.",
         }
 
     def clean(self):
         data = super().clean()
+        listing_type = data.get("listing_type")
+        if not listing_type:
+            return data
+        if listing_type == Listing.Type.BORROW:
+            data["pricing"] = Listing.Pricing.FREE
+            if "price" in data:
+                if data["price"]:
+                    self.add_error("price", "Leave the price blank for borrowing.")
+                else:
+                    data["price"] = 0
+        elif listing_type == Listing.Type.SELL:
+            data["pricing"] = Listing.Pricing.FIXED
+        elif not data.get("pricing"):
+            self.add_error("pricing", "Choose a set price or a price per period.")
+
         pricing = data.get("pricing")
         price = data.get("price")
-        if pricing == Listing.Pricing.FREE and "price" in data:
-            if price:
-                self.add_error("price", "Leave the price blank for a free listing.")
-            else:
-                data["price"] = 0
-        elif pricing in (Listing.Pricing.FIXED, Listing.Pricing.PERIODIC) and "price" in data and not price:
+        if listing_type != Listing.Type.BORROW and "price" in data and not price:
             self.add_error("price", "Enter a price greater than zero.")
 
         if pricing == Listing.Pricing.PERIODIC and "period" in data and not data["period"]:
             self.add_error("period", "Choose a day, week, month, or semester.")
         elif pricing and pricing != Listing.Pricing.PERIODIC and data.get("period"):
             self.add_error("period", "Leave the period blank for this pricing option.")
+
+        if "duration" in data and "duration_unit" in data:
+            duration = data["duration"]
+            unit = data["duration_unit"]
+            if listing_type == Listing.Type.SELL and (duration is not None or unit):
+                self.add_error("duration", "Only borrowing and renting can have a duration.")
+            elif duration is not None and not unit:
+                self.add_error("duration_unit", "Choose a unit for the duration.")
+            elif unit and duration is None:
+                self.add_error("duration", "Enter the duration.")
         return data
 
 
-class InquiryForm(forms.ModelForm):
+class ListingBrowseForm(forms.Form):
+    SORT_OPTIONS = {
+        "newest": ("-pk",),
+        "oldest": ("pk",),
+        "price_asc": ("price", "-pk"),
+        "price_desc": ("-price", "-pk"),
+        "name": (Lower("item_name"), "-pk"),
+    }
+    type = forms.ChoiceField(
+        label="Listing type", required=False, choices=[("", "All types"), *Listing.Type.choices],
+    )
+    sort = forms.ChoiceField(
+        label="Sort by", required=False,
+        choices=[
+            ("newest", "Newest first"), ("oldest", "Oldest first"),
+            ("price_asc", "Listed price: low to high"), ("price_desc", "Listed price: high to low"),
+            ("name", "Item name: A to Z"),
+        ],
+    )
+
+
+class InquiryMessageForm(forms.ModelForm):
     class Meta:
-        model = Inquiry
+        model = InquiryMessage
         fields = ["message"]
-
-
-class ReplyForm(forms.Form):
-    reply = forms.CharField(max_length=1000, widget=forms.Textarea(attrs={"rows": 3}))
+        widgets = {"message": forms.Textarea(attrs={"rows": 2})}

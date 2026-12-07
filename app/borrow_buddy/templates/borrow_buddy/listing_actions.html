@@ -9,10 +9,29 @@
             {% csrf_token %}
             {% if not show_mine %}<input type="hidden" name="return_to" value="detail">{% endif %}
             <button class="pill pill--secondary" type="submit">
-                {% if listing.is_available %}Mark borrowed{% else %}Mark available{% endif %}
+                {% if listing.is_available %}Mark {{ listing.unavailable_label|lower }}{% else %}Mark available{% endif %}
             </button>
         </form>
-        <a class="pill pill--danger" href="{% url 'borrow_buddy:delete' listing.pk %}">Delete listing</a>
+        {% url 'borrow_buddy:delete' listing.pk as delete_url %}
+        <a class="pill pill--danger" href="{{ delete_url }}" aria-haspopup="dialog"
+           data-delete-dialog="delete-listing-{{ listing.pk }}">Delete listing</a>
+        <dialog class="listing-delete-dialog" id="delete-listing-{{ listing.pk }}"
+                aria-labelledby="delete-listing-title-{{ listing.pk }}"
+                aria-describedby="delete-listing-message-{{ listing.pk }}">
+            <h2 id="delete-listing-title-{{ listing.pk }}">Delete listing?</h2>
+            <p id="delete-listing-message-{{ listing.pk }}">
+                Permanently delete <strong>{{ listing.item_name }}</strong> and its inquiries?
+            </p>
+            <div class="feature-actions">
+                <form method="dialog">
+                    <button class="pill pill--secondary" type="submit" autofocus>Cancel</button>
+                </form>
+                <form method="post" action="{{ delete_url }}">
+                    {% csrf_token %}
+                    <button class="pill pill--danger" type="submit">Delete listing</button>
+                </form>
+            </div>
+        </dialog>
     </div>
 {% elif listing.is_available %}
     {% url 'borrow_buddy:inquire' listing.pk as inquiry_url %}

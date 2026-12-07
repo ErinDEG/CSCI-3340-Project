@@ -14,8 +14,8 @@ Campus Hub gives students one place to discover campus activities, share announc
 | F06 | Signed-in students can read announcements in newest-first order and post announcements. Authors can edit their own. | `bulletin` access, posting, editing and pagination tests |
 | F07 | Signed-in students can browse and create lost and found reports. Report authors can resolve or delete their own reports. | `lost_found` list, create, resolve and delete tests |
 | F08 | Signed-in students can browse, create, join and leave study groups. Creating a group automatically adds its creator as a member. | `study_groups` creation, access and membership tests |
-| F09 | Signed-in students can browse available loan listings and post free, fixed-price, or periodic-price listings. Owners can change availability and delete their own listings. | `borrow_buddy` creation, pricing, ownership and availability tests |
-| F10 | Signed-in students can inquire about available items owned by others. Only the sender and owner can see the inquiry, and the owner can reply. Payments are arranged in person. | `borrow_buddy` inquiry privacy and reply tests |
+| F09 | Signed-in students can filter and sort available free loans, paid rentals, and marketplace sales. Loans and rentals can specify a duration, and a sale has a fixed asking price. Owners can change availability and delete their own listings. | `borrow_buddy` creation, pricing, duration, filtering, and ownership tests |
+| F10 | Signed-in students can inquire about available items owned by others. Only the sender and owner can open the conversation and exchange messages. Payments are arranged in person. | `borrow_buddy` conversation privacy and messaging tests |
 
 ## Non-functional requirements
 

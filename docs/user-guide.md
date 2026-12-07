@@ -32,10 +32,10 @@ Open **Study groups** to browse groups and member counts. Sign in to create a gr
 
 ## EasyBorrow
 
-1. Open **EasyBorrow** to browse available items. Each listing shows the owner's username, campus meetup location, and asking price.
-2. Sign in and choose **Inquire about item** to send a private message to the owner. Both students can open **Inquiries** to see the message and the owner's reply. Arrange any payment in person.
-3. Choose **List an item** and select **Free**, **Set price**, or **Price per period**. For a price per period, choose day, week, month, or semester.
-4. Choose **Mark borrowed** from the item card or detail page after handing over the item. It disappears from the list of available items. Use the detail page or **My listings** to mark it available again when returned.
+1. Open **EasyBorrow** to browse available items. Use **Listing type** and **Sort by** to narrow and order the results. Choose **Marketplace** to see items for sale.
+2. Sign in and choose **Inquire about item** to start a private conversation. Both students can choose a conversation from **Inquiries** and send messages in the box at the bottom. Arrange any payment in person.
+3. Choose **List an item** and select a category and listing type. **Borrowing** is free, **Renting** supports a set price or a price per period, and **Selling** requires a fixed asking price. Borrowing and renting can specify an optional duration in days, weeks, months, or semesters.
+4. After handing over the item, choose **Mark borrowed**, **Mark rented**, or **Mark sold**. It disappears from the available listings. To list it again, use **Mark available** from the detail page or **My listings**.
 5. Choose **Delete listing** and confirm to permanently remove your listing and its associated inquiries.
 
 ## Classroom demo with two accounts

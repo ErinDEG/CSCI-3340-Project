@@ -1,0 +1,6 @@
+{% for entry in thread_messages %}
+    <li data-message-id="{{ entry.pk }}" class="inquiry-message {% if entry.author_id == user.pk %}inquiry-message--outgoing{% else %}inquiry-message--incoming{% endif %}">
+        <span class="inquiry-message-author">{% if entry.author_id == user.pk %}You{% else %}{{ entry.author.username }}{% endif %}</span>
+        <p class="post-body">{{ entry.message }}</p>
+    </li>
+{% endfor %}

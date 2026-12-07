@@ -1,11 +1,15 @@
 <p class="category-label">
+    {{ listing.get_category_display }} · {{ listing.get_listing_type_display }} ·
     {% if listing.pricing == "free" %}
         Free
     {% else %}
         ${{ listing.price|floatformat:2 }}{% if listing.pricing == "periodic" %} per {{ listing.get_period_display|lower }}{% endif %}
     {% endif %}
-    · {% if listing.is_available %}Available{% else %}Borrowed{% endif %}
+    · {% if listing.is_available %}Available{% else %}{{ listing.unavailable_label }}{% endif %}
 </p>
+{% if listing.duration %}
+    <p><strong>Duration</strong> {{ listing.duration }} {{ listing.get_duration_unit_display|lower }}{{ listing.duration|pluralize }}</p>
+{% endif %}
 <p class="post-body">{{ listing.description }}</p>
 <p><strong>Campus meetup</strong> {{ listing.meeting_location }}</p>
 <p><strong>Listed by</strong> {{ listing.owner.username }}</p>

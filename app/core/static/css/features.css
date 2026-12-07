@@ -105,6 +105,95 @@
 
 .post-body { white-space: pre-wrap; }
 
+.inquiry-list {
+    display: grid;
+    gap: 16px;
+    padding: 0;
+    list-style: none;
+}
+
+.inquiry-link {
+    display: grid;
+    gap: 4px;
+    color: var(--ink);
+    text-decoration: none;
+}
+
+.inquiry-link:hover,
+.inquiry-link:focus-visible {
+    border-color: var(--link);
+}
+
+.inquiry-preview {
+    color: var(--reading);
+    overflow-wrap: anywhere;
+}
+
+.inquiry-history {
+    min-height: min(30vh, 12rem);
+    max-height: min(52vh, 32rem);
+    overflow-y: auto;
+    padding-inline: 4px;
+}
+
+.inquiry-thread {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-block: 16px;
+    padding: 0;
+    list-style: none;
+}
+
+.inquiry-message {
+    width: fit-content;
+    max-width: min(85%, 36rem);
+    padding: 10px 14px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--surface);
+    overflow-wrap: anywhere;
+}
+
+.inquiry-message--incoming {
+    align-self: flex-start;
+    border-end-start-radius: 4px;
+}
+
+.inquiry-message--outgoing {
+    align-self: flex-end;
+    border-end-end-radius: 4px;
+    background: var(--selected);
+}
+
+.inquiry-message-author {
+    display: block;
+    margin-bottom: 3px;
+    font-size: .875rem;
+    font-weight: 650;
+}
+
+.inquiry-composer {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+}
+
+.inquiry-composer textarea {
+    min-height: 64px;
+}
+
+.inquiry-error {
+    grid-column: 1 / -1;
+    color: var(--danger);
+}
+
+.inquiry-error:empty {
+    display: none;
+}
+
 .category-label {
     width: fit-content;
     padding: 2px 8px;
@@ -226,6 +315,19 @@
     display: none;
 }
 
+.listing-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+.listing-filters > div {
+    width: auto;
+    min-width: min(100%, 11rem);
+}
+
 .account-form :is(input:not([type="hidden"]), select, textarea) {
     order: 1;
     width: 100%;
@@ -283,8 +385,8 @@
     color: var(--on-blue);
 }
 
-/* For the lost_found delete posting feature */
-.report-delete-dialog {
+.report-delete-dialog,
+.listing-delete-dialog {
     box-sizing: border-box;
     width: min(26rem, calc(100% - 2rem));
     margin: auto;
@@ -295,8 +397,17 @@
     color: CanvasText;
 }
 
-.report-delete-dialog::backdrop {
+.report-delete-dialog::backdrop,
+.listing-delete-dialog::backdrop {
     background: rgb(0 0 0 / 50%);
+}
+
+.listing-delete-dialog:not([open]) {
+    display: none;
+}
+
+.listing-delete-dialog p {
+    margin-block: 12px 20px;
 }
 
 @media (max-width: 660px) {

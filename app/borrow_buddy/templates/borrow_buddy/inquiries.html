@@ -3,34 +3,28 @@
 {% block title %}Inquiries | EasyBorrow{% endblock %}
 
 {% block content %}
-<section class="feature-page">
+<section class="feature-page feature-page--reading">
     <header class="feature-header">
         <h1>EasyBorrow inquiries</h1>
         <a class="pill pill--secondary" href="{% url 'borrow_buddy:list' %}">Browse available items</a>
     </header>
-    <div class="record-list">
+    <ul class="inquiry-list">
         {% for inquiry in page_obj %}
-            <article class="feature-card">
-                <h2>{{ inquiry.listing.item_name }}</h2>
-                {% if inquiry.sender_id == user.pk %}
-                    <p><strong>Sent to</strong> {{ inquiry.listing.owner.username }}</p>
-                {% else %}
-                    <p><strong>From</strong> {{ inquiry.sender.username }}</p>
-                {% endif %}
-                <p class="post-body">{{ inquiry.message }}</p>
-                {% if inquiry.reply %}
-                    <p><strong>Owner’s reply</strong></p>
-                    <p class="post-body">{{ inquiry.reply }}</p>
-                {% elif inquiry.listing.owner_id == user.pk %}
-                    <a class="pill pill--primary" href="{% url 'borrow_buddy:reply' inquiry.pk %}">Reply</a>
-                {% else %}
-                    <p class="feature-meta">Awaiting a reply</p>
-                {% endif %}
-            </article>
+            <li>
+                <a class="feature-card inquiry-link" href="{% url 'borrow_buddy:conversation' inquiry.pk %}">
+                    <strong>{{ inquiry.listing.item_name }}</strong>
+                    {% if inquiry.sender_id == user.pk %}
+                        <span class="feature-meta">With {{ inquiry.listing.owner.username }}</span>
+                    {% else %}
+                        <span class="feature-meta">With {{ inquiry.sender.username }}</span>
+                    {% endif %}
+                    <span class="inquiry-preview">{{ inquiry.latest_message|truncatechars:100 }}</span>
+                </a>
+            </li>
         {% empty %}
-            <p class="empty-state">You haven’t sent or received any inquiries yet.</p>
+            <li class="empty-state">You haven’t sent or received any inquiries yet.</li>
         {% endfor %}
-    </div>
+    </ul>
     {% include "includes/pagination.html" %}
 </section>
 {% endblock %}

@@ -9,7 +9,7 @@ Campus Hub is a Django web app where students can share campus events and announ
 | Bulletin board | Browse announcements, post one after signing in, and edit your own posts. |
 | Lost & Found | Browse and create reports. Resolve or delete a report you authored. |
 | Study groups | Browse by course, create a group, and join or leave groups. |
-| EasyBorrow | Browse available items, send a private inquiry, and post free, fixed-price, or periodic-price listings. Owners can reply to inquiries, change availability, or delete listings. |
+| EasyBorrow | Browse, filter, and sort free loans, paid rentals, and marketplace sales. Inquire privately, post items, set an optional borrowing or rental duration, and manage your own listings. |
 
 EasyBorrow loans and payments are arranged in person. Bulletin comments, reactions, and study-group reminders are future enhancements.
 
