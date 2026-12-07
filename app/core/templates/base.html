@@ -6,9 +6,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}Campus Hub{% endblock %}</title>
     {% block description %}{% endblock %}
+    <script src="{% static 'js/theme.js' %}"></script>
     <link rel="preload" href="{% static 'fonts/host-grotesk-latin.woff2' %}" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=campus-hub-light">
-    {% block page_styles %}<link rel="stylesheet" href="{% static 'css/features.css' %}?v=campus-hub-study-groups">{% endblock %}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=campus-hub-theme">
+    {% block page_styles %}<link rel="stylesheet" href="{% static 'css/features.css' %}?v=campus-hub-theme">{% endblock %}
 </head>
 <body>
     <a class="skip-link" href="#main-content">Skip to content</a>
@@ -29,6 +30,14 @@
                 <a class="plain-action" href="{% url 'login' %}">Log in</a>
                 <a class="pill pill--primary" href="{% url 'register' %}">Sign up</a>
             {% endif %}
+            <div class="theme-preference" hidden>
+                <label for="site-theme">Theme</label>
+                <select class="calendar-control" id="site-theme">
+                    <option value="system">System</option>
+                    <option value="light">Light</option>
+                    <option value="dark">Dark</option>
+                </select>
+            </div>
         </div>
     </header>
 

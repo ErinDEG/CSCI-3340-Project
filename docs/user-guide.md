@@ -8,6 +8,10 @@ Follow the [README setup](../README.md#run-locally) and start Django. Open <http
 2. Open **My profile** to update your first and last names. Your username stays the same.
 3. Use **Log out** when you finish. You can log back in with your username and password.
 
+## Appearance
+
+Choose **Theme** in the header to switch between Light, Dark, and System. System follows your device’s appearance setting. Your browser remembers the choice.
+
 ## Signed-in homepage
 
 The homepage shows up to three events starting today or within the next six days, along with the latest three announcements. RSVP directly from an event card. **Your plans** shows your next five RSVPs and the study groups you’ve joined.
