@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}Delete listing | EasyBorrow{% endblock %}
+
+{% block content %}
+<section class="account-panel feature-form-panel">
+    <h1>Delete listing</h1>
+    <p>Permanently delete <strong>{{ listing.item_name }}</strong> and its inquiries?</p>
+    <form class="account-form" method="post">
+        {% csrf_token %}
+        <footer class="feature-actions">
+            <button class="pill pill--danger" type="submit">Delete listing</button>
+            <a class="pill pill--secondary" href="{% url 'borrow_buddy:detail' listing.pk %}">Cancel</a>
+        </footer>
+    </form>
+</section>
+{% endblock %}

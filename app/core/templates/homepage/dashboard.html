@@ -1,0 +1,77 @@
+{% include "includes/messages.html" %}
+
+<section class="agenda" aria-labelledby="week-heading">
+    <div class="section-heading">
+        <h2 id="week-heading">This week on campus</h2>
+        <a class="edit-link" href="{% url 'event_list' %}">View calendar</a>
+    </div>
+    <div class="event-grid">
+        {% for event in weekly_events %}
+            {% include "events/event_card.html" with compact=True %}
+        {% empty %}
+            <p class="empty-state">No events are scheduled for the next seven days.</p>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="agenda" aria-labelledby="announcements-heading">
+    <div class="section-heading">
+        <h2 id="announcements-heading">Latest announcements</h2>
+        <a class="edit-link" href="{% url 'bulletin:board' %}">View bulletin board</a>
+    </div>
+    <div class="event-grid">
+        {% for announcement in announcements %}
+            <article class="feature-card">
+                <p class="category-label">{{ announcement.get_category_display }}</p>
+                <h3>{{ announcement.title }}</h3>
+                <time class="feature-meta" datetime="{{ announcement.created_at|date:'c' }}">{{ announcement.created_at|date:"M j, Y" }}</time>
+                <p>{{ announcement.body|truncatechars:140 }}</p>
+            </article>
+        {% empty %}
+            <p class="empty-state">There are no announcements yet.</p>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="agenda" aria-labelledby="plans-heading">
+    <h2 id="plans-heading">Your plans</h2>
+    <div class="event-grid">
+        <section class="feature-card" aria-labelledby="upcoming-rsvps-heading">
+            <div class="section-heading">
+                <h3 id="upcoming-rsvps-heading">Upcoming RSVPs</h3>
+                <a class="edit-link" href="{% url 'my_event_rsvps' %}">My RSVPs</a>
+            </div>
+            {% if upcoming_rsvps %}
+                {% url 'event_list' as calendar_url %}
+                <ul class="home-plan-list">
+                    {% for event in upcoming_rsvps %}
+                        <li>
+                            <a href="{{ calendar_url }}?month={{ event.starts_at|date:'Y-m' }}#event-{{ event.pk }}">{{ event.name }}</a>
+                            <time class="feature-meta" datetime="{{ event.starts_at|date:'c' }}">{{ event.starts_at|date:"D, M j, g:i a" }}</time>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p>You have no upcoming RSVPs.</p>
+            {% endif %}
+        </section>
+        <section class="feature-card" aria-labelledby="joined-groups-heading">
+            <div class="section-heading">
+                <h3 id="joined-groups-heading">Joined study groups</h3>
+                <a class="edit-link" href="{% url 'study_groups:list' %}">Browse study groups</a>
+            </div>
+            {% if joined_groups %}
+                <ul class="home-plan-list">
+                    {% for group in joined_groups %}
+                        <li>
+                            <a href="{% url 'study_groups:room' group.pk %}">{{ group.name }}</a>
+                            <span class="feature-meta">{{ group.course }}</span>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p>You haven’t joined a study group yet.</p>
+            {% endif %}
+        </section>
+    </div>
+</section>

@@ -1,28 +1,24 @@
-{% load static %}
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Campus Hub | Home</title>
-    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+{% extends "base.html" %}
 
-</head>
-<body>
-    <h1>Welcome to Campus Hub!</h1>
-    <p>This is currently a placeholder homepage, more coming soon!</p>
+{% block content %}
+    <section class="home-intro{% if user.is_authenticated %} home-intro--dashboard{% endif %}" aria-labelledby="home-title">
+        {% if user.is_authenticated %}
+            <h1 id="home-title">Welcome, {{ user.first_name|default:user.username }}.</h1>
+            <div class="hero-actions">
+                <a class="pill pill--primary" href="{% url 'add_event' %}">Add an event</a>
+            </div>
+        {% else %}
+            <h1 id="home-title">Find your place on campus.</h1>
+            <p>Join Campus Hub to discover events, share what you’re organizing, and connect with other students.</p>
+            <div class="hero-actions">
+                <a class="pill pill--primary" href="{% url 'register' %}">Create an account</a>
+                <a class="pill pill--secondary" href="{% url 'event_list' %}">Browse events</a>
+                <a class="pill pill--secondary" href="{% url 'bulletin:board' %}">Read announcements</a>
+            </div>
+        {% endif %}
+    </section>
 
-    <!-- User Auth -->
     {% if user.is_authenticated %}
-        <p>Welcome, {{ user.username }}!</p>
-
-        <form method="POST" action="{% url 'logout' %}">
-            {% csrf_token %}
-            <button type="submit">Logout</button>
-        </form>
-    {% else %}
-        <a href="{% url 'login' %}">Login</a>
-        <a href="{% url 'register' %}">Register</a>
+        {% include "homepage/dashboard.html" %}
     {% endif %}
-
-</body>
-</html>
+{% endblock %}

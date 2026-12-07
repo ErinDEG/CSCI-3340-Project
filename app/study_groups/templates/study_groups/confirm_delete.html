@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}Delete group | Campus Hub{% endblock %}
+
+{% block content %}
+<section class="account-panel feature-form-panel">
+    <h1>Delete group</h1>
+    <p>Permanently delete <strong>{{ group.name }}</strong> and remove its memberships?</p>
+    <form class="account-form" method="post">
+        {% csrf_token %}
+        <footer class="feature-actions">
+            <button class="pill pill--danger" type="submit">Delete group</button>
+            <a class="pill pill--secondary" href="{% url 'study_groups:list' %}">Cancel</a>
+        </footer>
+    </form>
+</section>
+{% endblock %}

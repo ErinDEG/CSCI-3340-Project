@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block title %}Item claims | Campus Hub{% endblock %}
+
+{% block content %}
+<section class="feature-page" aria-labelledby="claims-title">
+    <a class="back-link" href="{% url 'lost_found:list' %}">← Back to Lost &amp; Found</a>
+    <h1 id="claims-title">Item claims</h1>
+    <div class="record-list">
+        {% for claim in page_obj %}
+            <article class="feature-card">
+                <h2><a href="{% url 'lost_found:claim' claim.pk %}">{{ claim.report.item_name }}</a></h2>
+                {% if claim.claimant_id == user.pk %}
+                    <p>Sent to {{ claim.report.author.username }}</p>
+                {% else %}
+                    <p>Received from {{ claim.claimant.username }}</p>
+                {% endif %}
+                {% if claim.report.resolved %}<p>Resolved</p>{% endif %}
+            </article>
+        {% empty %}
+            <p class="empty-state">You haven’t sent or received any claims yet.</p>
+        {% endfor %}
+    </div>
+    {% include "includes/pagination.html" %}
+</section>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ inquiry.listing.item_name }} inquiry | EasyBorrow{% endblock %}
+
+{% block content %}
+<section class="feature-page feature-page--reading" aria-labelledby="conversation-title" data-conversation>
+    <p><a href="{% url 'borrow_buddy:inquiries' %}">Back to inquiries</a></p>
+    <header class="feature-header">
+        <div>
+            <h1 id="conversation-title">{{ inquiry.listing.item_name }}</h1>
+            {% if inquiry.sender_id == user.pk %}
+                <p class="feature-meta">With {{ inquiry.listing.owner.username }}</p>
+            {% else %}
+                <p class="feature-meta">With {{ inquiry.sender.username }}</p>
+            {% endif %}
+        </div>
+    </header>
+    <div class="feature-card">
+        <div class="inquiry-history" role="log" aria-label="Conversation messages" tabindex="0">
+            <ol class="inquiry-thread">
+                {% include "borrow_buddy/inquiry_messages.html" %}
+            </ol>
+        </div>
+        <form class="account-form inquiry-composer" method="post" action="{% url 'borrow_buddy:conversation' inquiry.pk %}">
+            {% csrf_token %}
+            <div>{{ form.message.as_field_group }}</div>
+            <button type="submit" class="pill pill--primary">Send</button>
+            <p class="inquiry-error" role="alert"></p>
+        </form>
+    </div>
+</section>
+<script src="{% static 'borrow_buddy/conversation.js' %}" defer></script>
+{% endblock %}

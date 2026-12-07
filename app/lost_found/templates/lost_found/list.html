@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}Lost &amp; Found | Campus Hub{% endblock %}
+
+{% block content %}
+<section class="feature-page" aria-labelledby="reports-title">
+    <header class="feature-header">
+        <div>
+            <h1 id="reports-title">Lost &amp; Found</h1>
+            <p>Browse reports for items lost or found around campus.</p>
+        </div>
+        <div class="feature-actions">
+            <a class="pill pill--secondary" href="{% url 'lost_found:claims' %}">Item claims</a>
+            <a class="pill pill--primary" href="{% url 'lost_found:create' %}">Report an item</a>
+        </div>
+    </header>
+    <form class="account-form listing-filters" method="get" action="{% url 'lost_found:list' %}">
+        {% for field in filters %}
+            <div>{{ field.as_field_group }}</div>
+        {% endfor %}
+        <button class="pill pill--secondary" type="submit">Filter reports</button>
+    </form>
+    <div class="record-list">
+        {% for report in page_obj %}
+            <article class="feature-card">
+                <p class="category-label">{{ report.get_kind_display }}{% if report.resolved %} · Resolved{% endif %}</p>
+                <h2>{{ report.item_name }}</h2>
+                {% include "lost_found/report_info.html" %}
+                {% if report.author_id == user.pk %}
+                    <div class="feature-actions">
+                        <a class="edit-link" href="{% url 'lost_found:edit' report.pk %}">Edit report</a>
+                        {% if report.resolved %}
+                            <form method="post" action="{% url 'lost_found:reopen' report.pk %}">
+                                {% csrf_token %}
+                                <button class="pill pill--secondary" type="submit">Reopen report</button>
+                            </form>
+                        {% else %}
+                            {% if report.kind == "lost" %}
+                                <a class="edit-link" href="{% url 'lost_found:matches' report.pk %}">Possible matches</a>
+                            {% endif %}
+                            <form method="post" action="{% url 'lost_found:resolve' report.pk %}">
+                                {% csrf_token %}
+                                <button class="pill pill--secondary" type="submit" aria-label="Mark {{ report.item_name }} as resolved">Mark resolved</button>
+                            </form>
+                        {% endif %}
+                        <a class="edit-link"
+   href="{% url 'lost_found:delete' report.pk %}"
+   aria-haspopup="dialog"
+   aria-label="Delete report for {{ report.item_name }}"
+   onclick="const dialog = document.getElementById('delete-report-{{ report.pk }}');
+            if (typeof dialog.showModal === 'function') {
+                dialog.showModal();
+                return false;
+            }">
+    Delete report
+</a>
+                        <dialog class="report-delete-dialog"
+                                id="delete-report-{{ report.pk }}"
+                                aria-labelledby="delete-title-{{ report.pk }}"
+                                aria-describedby="delete-message-{{ report.pk }}">
+                            <h2 id="delete-title-{{ report.pk }}">Delete report?</h2>
+                            <p id="delete-message-{{ report.pk }}">
+                                Permanently delete your report for <strong>{{ report.item_name }}</strong> and its item claims?
+                            </p>
+
+                            <div class="feature-actions">
+                                <form method="dialog">
+                                    <button class="pill pill--secondary" type="submit" autofocus>Cancel</button>
+                                </form>
+                                <form method="post" action="{% url 'lost_found:delete' report.pk %}">
+                                    {% csrf_token %}
+                                    <button class="pill pill--danger" type="submit">Delete report</button>
+                                </form>
+                            </div>
+                        </dialog>
+                    </div>
+                {% elif report.kind == "found" and not report.resolved %}
+                    <a class="pill pill--secondary" href="{% url 'lost_found:start_claim' report.pk %}">Claim item</a>
+                {% endif %}
+            </article>
+        {% empty %}
+            <p class="empty-state">No reports match these filters.</p>
+        {% endfor %}
+    </div>
+    {% include "includes/pagination.html" %}
+</section>
+{% endblock %}

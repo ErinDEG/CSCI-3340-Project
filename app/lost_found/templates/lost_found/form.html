@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block title %}{% if report %}Edit report{% else %}Report an item{% endif %} | Campus Hub{% endblock %}
+
+{% block content %}
+<section class="account-panel feature-form-panel" aria-labelledby="report-title">
+    <a class="back-link" href="{% url 'lost_found:list' %}">← Back to Lost &amp; Found</a>
+    <h1 id="report-title">{% if report %}Edit report{% else %}Report a lost or found item{% endif %}</h1>
+    <form class="account-form" method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ form.as_div }}
+        <button class="pill pill--primary" type="submit">{% if report %}Save changes{% else %}Post report{% endif %}</button>
+    </form>
+</section>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}{{ claim.report.item_name }} claim | Campus Hub{% endblock %}
+
+{% block content %}
+<section class="feature-page" aria-labelledby="claim-title">
+    <a class="back-link" href="{% url 'lost_found:claims' %}">← Back to item claims</a>
+    <h1 id="claim-title">{{ claim.report.item_name }}</h1>
+    <div class="record-list">
+        {% for message in page_obj %}
+            <article class="feature-card">
+                <p class="feature-meta">
+                    {{ message.author.username|default:"Former student" }} · {{ message.sent_at|date:"M j, Y, g:i a" }}
+                </p>
+                <p class="post-body">{{ message.body }}</p>
+            </article>
+        {% endfor %}
+    </div>
+    {% include "includes/pagination.html" %}
+    {% if claim.report.resolved %}
+        <p>This report is resolved. The conversation is closed.</p>
+    {% else %}
+        <form class="account-form" method="post" action="{% url 'lost_found:claim' claim.pk %}">
+            {% csrf_token %}
+            {{ form.as_div }}
+            <button class="pill pill--primary" type="submit">Send reply</button>
+        </form>
+    {% endif %}
+</section>
+{% endblock %}

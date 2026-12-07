@@ -1,0 +1,5 @@
+{% if report.photo %}
+    <img class="listing-photo" src="{{ report.photo.url }}" alt="{{ report.item_name }}" loading="lazy">
+{% endif %}
+<p><strong>Location</strong> {{ report.location }}</p>
+<p class="post-body">{{ report.description }}</p>

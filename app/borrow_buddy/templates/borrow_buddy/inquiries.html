@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}Inquiries | EasyBorrow{% endblock %}
+
+{% block content %}
+<section class="feature-page feature-page--reading">
+    <header class="feature-header">
+        <h1>EasyBorrow inquiries</h1>
+        <a class="pill pill--secondary" href="{% url 'borrow_buddy:list' %}">Browse available items</a>
+    </header>
+    <ul class="inquiry-list">
+        {% for inquiry in page_obj %}
+            <li>
+                <a class="feature-card inquiry-link" href="{% url 'borrow_buddy:conversation' inquiry.pk %}">
+                    <strong>{{ inquiry.listing.item_name }}</strong>
+                    {% if inquiry.sender_id == user.pk %}
+                        <span class="feature-meta">With {{ inquiry.listing.owner.username }}</span>
+                    {% else %}
+                        <span class="feature-meta">With {{ inquiry.sender.username }}</span>
+                    {% endif %}
+                    <span class="inquiry-preview">{{ inquiry.latest_message|truncatechars:100 }}</span>
+                </a>
+            </li>
+        {% empty %}
+            <li class="empty-state">You haven’t sent or received any inquiries yet.</li>
+        {% endfor %}
+    </ul>
+    {% include "includes/pagination.html" %}
+</section>
+{% endblock %}

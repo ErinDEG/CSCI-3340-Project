@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}List an item | EasyBorrow{% endblock %}
+
+{% block content %}
+<section class="account-panel feature-form-panel" aria-labelledby="list-item-title">
+    <h1 id="list-item-title">List an item</h1>
+    <form class="account-form" method="post" enctype="multipart/form-data" data-listing-pricing>
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        {% for field in form %}
+            <div data-pricing-field="{{ field.name }}">
+                {{ field.as_field_group }}
+            </div>
+        {% endfor %}
+        <footer class="feature-actions">
+            <button class="pill pill--primary" type="submit">Publish listing</button>
+            <a class="pill pill--secondary" href="{% url 'borrow_buddy:mine' %}">Cancel</a>
+        </footer>
+    </form>
+</section>
+<script src="{% static 'borrow_buddy/pricing.js' %}?v=loan-duration" defer></script>
+{% endblock %}

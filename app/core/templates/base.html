@@ -1,0 +1,51 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Campus Hub{% endblock %}</title>
+    {% block description %}{% endblock %}
+    <script src="{% static 'js/theme.js' %}"></script>
+    <link rel="preload" href="{% static 'fonts/host-grotesk-latin.woff2' %}" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=campus-hub-study-groups-merge">
+    {% block page_styles %}<link rel="stylesheet" href="{% static 'css/features.css' %}?v=campus-hub-study-groups-merge">{% endblock %}
+</head>
+<body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    {% block utility %}{% endblock %}
+    <header class="page-container site-navigation">
+        <a class="wordmark" href="{% if user.is_authenticated %}{% url 'home' %}{% else %}{% url 'landing' %}{% endif %}">Campus Hub</a>
+        {% if user.is_authenticated %}
+            <nav class="navigation-links" aria-label="Campus Hub features">
+                {% include "includes/feature_links.html" with highlight_current=True %}
+            </nav>
+        {% endif %}
+        <div class="account-actions">
+            {% if user.is_authenticated %}
+                <a class="plain-action" href="{% url 'profile' %}">My profile</a>
+                <form action="{% url 'logout' %}" method="post">
+                    {% csrf_token %}
+                    <button type="submit" class="pill pill--secondary">Log out</button>
+                </form>
+            {% else %}
+                <a class="plain-action" href="{% url 'login' %}">Log in</a>
+                <a class="pill pill--primary" href="{% url 'register' %}">Sign up</a>
+            {% endif %}
+            <div class="theme-preference" hidden>
+                <label for="site-theme">Theme</label>
+                <select class="calendar-control" id="site-theme">
+                    <option value="system">System</option>
+                    <option value="light">Light</option>
+                    <option value="dark">Dark</option>
+                </select>
+            </div>
+        </div>
+    </header>
+
+    <main id="main-content" class="{% block main_class %}page-container app-main{% endblock %}" tabindex="-1">
+        {% block content %}{% endblock %}
+    </main>
+
+</body>
+</html>

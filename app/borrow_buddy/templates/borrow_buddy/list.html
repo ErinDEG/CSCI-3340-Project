@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{% if show_mine %}My listings{% elif marketplace %}Marketplace | EasyBorrow{% else %}EasyBorrow{% endif %} | Campus Hub{% endblock %}
+
+{% block content %}
+<section class="feature-page" aria-labelledby="listing-title">
+    <header class="feature-header">
+        <div>
+            {% if show_mine %}
+                <h1 id="listing-title">My listings</h1>
+                <p>Manage your loans, rentals, and items for sale.</p>
+            {% elif marketplace %}
+                <h1 id="listing-title">Marketplace</h1>
+                <p>Find items for sale from other students. Arrange payment and pickup in person.</p>
+            {% else %}
+                <h1 id="listing-title">EasyBorrow</h1>
+                <p>Find items to borrow, rent, or buy from other students.</p>
+            {% endif %}
+        </div>
+        <div class="feature-actions">
+            {% url 'borrow_buddy:create' as create_url %}
+            {% if user.is_authenticated %}
+                {% if show_mine %}
+                    <a class="pill pill--secondary" href="{% url 'borrow_buddy:list' %}">Browse available items</a>
+                {% else %}
+                    <a class="pill pill--secondary" href="{% url 'borrow_buddy:mine' %}">My listings</a>
+                    {% if marketplace %}
+                        <a class="pill pill--secondary" href="{% url 'borrow_buddy:list' %}">All listings</a>
+                    {% else %}
+                        <a class="pill pill--secondary" href="{% url 'borrow_buddy:list' %}?type=sell">Marketplace</a>
+                    {% endif %}
+                {% endif %}
+                <a class="pill pill--secondary" href="{% url 'borrow_buddy:inquiries' %}">Inquiries</a>
+                <a class="pill pill--primary" href="{{ create_url }}">List an item</a>
+            {% else %}
+                <a class="pill pill--primary" href="{% url 'login' %}?next={{ create_url|urlencode }}">Log in to list an item</a>
+            {% endif %}
+        </div>
+    </header>
+    {% if browse_form %}
+        <form class="account-form listing-filters" method="get" action="{% url 'borrow_buddy:list' %}">
+            <div>{{ browse_form.type.as_field_group }}</div>
+            <div>{{ browse_form.sort.as_field_group }}</div>
+            <button class="pill pill--secondary" type="submit">Apply</button>
+        </form>
+    {% endif %}
+    <div class="record-list">
+        {% for listing in page_obj %}
+            <article class="feature-card">
+                <h2><a href="{% url 'borrow_buddy:detail' listing.pk %}">{{ listing.item_name }}</a></h2>
+                {% include "borrow_buddy/listing_info.html" %}
+                {% include "borrow_buddy/listing_actions.html" %}
+            </article>
+        {% empty %}
+            <p class="empty-state">{% if show_mine %}You haven’t listed any items yet.{% else %}There are no available items matching these filters.{% endif %}</p>
+        {% endfor %}
+    </div>
+    {% include "includes/pagination.html" %}
+</section>
+<script src="{% static 'js/delete_dialogs.js' %}" defer></script>
+{% endblock %}
