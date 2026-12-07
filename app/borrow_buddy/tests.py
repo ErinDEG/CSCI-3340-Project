@@ -1,4 +1,9 @@
+from io import BytesIO
+from tempfile import TemporaryDirectory
+
+from PIL import Image
 from django.contrib.auth import get_user_model
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import Client, TestCase
 from django.urls import reverse
 
@@ -68,6 +73,26 @@ class EasyBorrowTests(TestCase):
         })
         self.assertIn("category", response.context["form"].errors)
         self.assertFalse(Listing.objects.filter(item_name="Projector").exists())
+
+    def test_photo_upload_appears_on_listing_and_detail(self):
+        self.client.force_login(self.student)
+        buffer = BytesIO()
+        Image.new("RGB", (32, 32)).save(buffer, "PNG")
+        data = {
+            "item_name": "Camera", "description": "Includes case", "meeting_location": "Library",
+            "listing_type": "borrow", "category": Listing.Category.ELECTRONICS,
+        }
+        url = reverse("borrow_buddy:create")
+        with TemporaryDirectory() as media, self.settings(MEDIA_ROOT=media):
+            data["photo"] = SimpleUploadedFile("invalid.png", b"not a photo")
+            self.assertIn("photo", self.client.post(url, data).context["form"].errors)
+            data["photo"] = SimpleUploadedFile("camera.png", buffer.getvalue(), "image/png")
+            self.assertRedirects(self.client.post(url, data), reverse("borrow_buddy:mine"))
+            listing = Listing.objects.get(item_name="Camera")
+            with listing.photo.open() as saved, Image.open(saved) as image:
+                self.assertEqual(image.format, "JPEG")
+            for page in (reverse("borrow_buddy:list"), reverse("borrow_buddy:detail", args=[listing.pk])):
+                self.assertContains(self.client.get(page), listing.photo.url)
 
     def test_negative_price_is_rejected(self):
         self.client.force_login(self.student)

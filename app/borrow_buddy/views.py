@@ -52,7 +52,7 @@ def listing_detail(request, pk):
 @login_required
 @require_http_methods(["GET", "POST"])
 def create_listing(request):
-    form = ListingForm(request.POST if request.method == "POST" else None)
+    form = ListingForm(request.POST, request.FILES) if request.method == "POST" else ListingForm()
     if request.method == "POST" and form.is_valid():
         listing = form.save(commit=False)
         listing.owner = request.user

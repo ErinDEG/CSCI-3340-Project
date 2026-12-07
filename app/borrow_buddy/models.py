@@ -37,6 +37,7 @@ class Listing(models.Model):
         SEMESTER = "semester", "Semester"
 
     owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    photo = models.ImageField(upload_to="easyborrow/", blank=True)
     item_name = models.CharField(max_length=100)
     category = models.CharField(max_length=24, choices=Category.choices, default=Category.OTHER)
     description = models.TextField(max_length=1000)

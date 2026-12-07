@@ -1,3 +1,6 @@
+{% if listing.photo %}
+    <img class="listing-photo" src="{{ listing.photo.url }}" alt="{{ listing.item_name }}" loading="lazy">
+{% endif %}
 <p class="category-label">
     {{ listing.get_category_display }} · {{ listing.get_listing_type_display }} ·
     {% if listing.pricing == "free" %}
