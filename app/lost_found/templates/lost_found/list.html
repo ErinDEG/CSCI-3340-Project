@@ -31,7 +31,36 @@
                                 <button class="pill pill--secondary" type="submit" aria-label="Mark {{ report.item_name }} as resolved">Mark resolved</button>
                             </form>
                         {% endif %}
-                        <a class="edit-link" href="{% url 'lost_found:delete' report.pk %}" aria-label="Delete report for {{ report.item_name }}">Delete report</a>
+                        <a class="edit-link"
+   href="{% url 'lost_found:delete' report.pk %}"
+   aria-haspopup="dialog"
+   aria-label="Delete report for {{ report.item_name }}"
+   onclick="const dialog = document.getElementById('delete-report-{{ report.pk }}');
+            if (typeof dialog.showModal === 'function') {
+                dialog.showModal();
+                return false;
+            }">
+    Delete report
+</a>
+                        <dialog class="report-delete-dialog"
+                                id="delete-report-{{ report.pk }}"
+                                aria-labelledby="delete-title-{{ report.pk }}"
+                                aria-describedby="delete-message-{{ report.pk }}">
+                            <h2 id="delete-title-{{ report.pk }}">Delete report?</h2>
+                            <p id="delete-message-{{ report.pk }}">
+                                Permanently delete your report for <strong>{{ report.item_name }}</strong>?
+                            </p>
+
+                            <div class="feature-actions">
+                                <form method="dialog">
+                                    <button class="pill pill--secondary" type="submit" autofocus>Cancel</button>
+                                </form>
+                                <form method="post" action="{% url 'lost_found:delete' report.pk %}">
+                                    {% csrf_token %}
+                                    <button class="pill pill--danger" type="submit">Delete report</button>
+                                </form>
+                            </div>
+                        </dialog>
                     </div>
                 {% endif %}
             </article>
