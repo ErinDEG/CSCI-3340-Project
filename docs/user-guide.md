@@ -28,7 +28,11 @@ Open **Bulletin board** to browse the newest announcements or post a title and m
 
 ## Study groups
 
-Open **Study groups** to browse groups and member counts. Sign in to create a group for a course. You are automatically enrolled in a group you create. Use **Join** or **Leave** for membership changes.
+Open **Study groups** to see each group’s member count, meetup location, start and end times, and duration. When you create a group, enter the meetup location and times. You are automatically enrolled in a group you create. Use **Join** or **Leave** for membership changes. Once you’ve joined, use **Members** to see the roster by username.
+
+Search by course or group name. Choose **My groups** under **Show** to limit the results to groups you’ve joined.
+
+If you created a group, choose **Edit meetup** to reschedule it or **Set meetup** to schedule an older group. Choose **Delete group** and confirm to remove it and its memberships.
 
 ## EasyBorrow
 

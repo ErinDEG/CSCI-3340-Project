@@ -385,8 +385,21 @@
     color: var(--on-blue);
 }
 
+.pill--danger-outline {
+    border-color: var(--danger);
+    background: var(--paper);
+    color: var(--danger);
+}
+
+.pill--danger-outline:hover,
+.pill--danger-outline:active {
+    background: #fff1f2;
+    color: var(--danger-hover);
+}
+
 .report-delete-dialog,
-.listing-delete-dialog {
+.listing-delete-dialog,
+.group-delete-dialog {
     box-sizing: border-box;
     width: min(26rem, calc(100% - 2rem));
     margin: auto;
@@ -398,15 +411,16 @@
 }
 
 .report-delete-dialog::backdrop,
-.listing-delete-dialog::backdrop {
+.listing-delete-dialog::backdrop,
+.group-delete-dialog::backdrop {
     background: rgb(0 0 0 / 50%);
 }
 
-.listing-delete-dialog:not([open]) {
+:is(.listing-delete-dialog, .group-delete-dialog):not([open]) {
     display: none;
 }
 
-.listing-delete-dialog p {
+:is(.listing-delete-dialog, .group-delete-dialog) p {
     margin-block: 12px 20px;
 }
 
